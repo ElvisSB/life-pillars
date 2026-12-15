@@ -3,17 +3,23 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#0e0e0e" />
+  <meta name="theme-color" content="#0b140c" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>Life Pillars</title>
+  <meta name="application-name" content="Seeds" />
+  <meta name="apple-mobile-web-app-title" content="Seeds" />
+  <title>Seeds</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.2/babel.min.js"></script>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-    html, body { height: 100%; background: #0e0e0e; color: #e8e8e8; font-family: 'Inter', system-ui, -apple-system, sans-serif; -webkit-tap-highlight-color: transparent; overscroll-behavior: none; }
+    html, body { height: 100%; background: #0b140c; color: #ece3cb; font-family: 'Inter', system-ui, -apple-system, sans-serif; -webkit-tap-highlight-color: transparent; overscroll-behavior: none; }
     #root { height: 100%; }
     button { font-family: inherit; }
     textarea, input, select { font-family: inherit; }
@@ -258,7 +264,7 @@
           {toast && <div style={S.toast}>{toast}</div>}
 
           <div style={S.header}>
-            <span style={S.headerTitle}>Life Pillars</span>
+            <span style={S.headerTitle}>Seeds</span>
             <span style={S.headerWeek}>{currentWeek}</span>
           </div>
 
@@ -323,14 +329,14 @@
       const goalMet  = isDaily && count >= pillar.goal;
       const overGoal = isDaily && count > pillar.goal;
 
-      let accent = "#222";
+      let accent = "#224321";
       if (isDaily) {
-        if (overGoal)     accent = "#c084fc";
-        else if (goalMet) accent = "#4ade80";
-        else if (count>0) accent = "#facc15";
+        if (overGoal)     accent = "#b8f25a";
+        else if (goalMet) accent = "#62b36b";
+        else if (count>0) accent = "#e0a93b";
       } else {
-        if (data.status === "done")    accent = "#4ade80";
-        if (data.status === "partial") accent = "#facc15";
+        if (data.status === "done")    accent = "#62b36b";
+        if (data.status === "partial") accent = "#e0a93b";
       }
 
       return (
@@ -361,7 +367,7 @@
                 })}
               </div>
               <div style={S.progressLine}>
-                <span style={{color: overGoal?"#c084fc": goalMet?"#4ade80":"#555"}}>
+                <span style={{color: overGoal?"#b8f25a": goalMet?"#62b36b":"#7a8f72"}}>
                   {count}/{pillar.goal}
                   {goalMet && !overGoal && "  ✓ meta atingida"}
                   {overGoal && "  ✦ meta superada"}
@@ -391,7 +397,7 @@
             <p style={S.modalSub}>Ideias para esta semana</p>
             <div style={{display:"flex", flexDirection:"column", gap:8, marginBottom:14}}>
               {ideas.length === 0
-                ? <p style={{color:"#555", fontSize:14}}>Sem ideias para este pilar ainda.</p>
+                ? <p style={{color:"#7a8f72", fontSize:14}}>Sem ideias para este pilar ainda.</p>
                 : ideas.map((idea,i) => (
                   <div key={i} style={S.ideaItem}>
                     <span style={S.ideaArrow}>→</span>
@@ -436,13 +442,13 @@
               {weekKeys.map(k => <option key={k} value={k}>{k}</option>)}
             </select>
           </div>
-          {weekKeys.length === 0 && <p style={{color:"#555", textAlign:"center", marginTop:40}}>Ainda sem histórico.</p>}
+          {weekKeys.length === 0 && <p style={{color:"#7a8f72", textAlign:"center", marginTop:40}}>Ainda sem histórico.</p>}
           {displayWeek && pillars.map(p => {
             const d = data[p.id]; if (!d) return null;
             const isDaily = p.type==="daily";
             const count   = isDaily ? d.days.filter(Boolean).length : 0;
             const goalMet = isDaily && count >= p.goal;
-            const accent  = isDaily ? (goalMet?"#4ade80":"#222") : (d.status==="done"?"#4ade80":d.status==="partial"?"#facc15":"#222");
+            const accent  = isDaily ? (goalMet?"#62b36b":"#224321") : (d.status==="done"?"#62b36b":d.status==="partial"?"#e0a93b":"#224321");
             return (
               <div key={p.id} style={{...S.card, borderLeftColor:accent}}>
                 <div style={S.cardHead}>
@@ -451,7 +457,7 @@
                     <span style={S.cardName}>{p.name}</span>
                   </div>
                   {isDaily
-                    ? <span style={{color:goalMet?"#4ade80":"#555", fontSize:13}}>{count}/{p.goal}</span>
+                    ? <span style={{color:goalMet?"#62b36b":"#7a8f72", fontSize:13}}>{count}/{p.goal}</span>
                     : <span style={{fontSize:18}}>{STATUS_ICONS[d.status]}</span>}
                 </div>
                 {isDaily && (
@@ -512,9 +518,9 @@
             </select>
             {eType==="daily" && (
               <div style={{display:"flex", alignItems:"center", gap:6}}>
-                <span style={{color:"#666", fontSize:12}}>Meta</span>
+                <span style={{color:"#93a489", fontSize:12}}>Meta</span>
                 <input type="number" min={1} max={7} style={{...S.editInput, width:44}} value={eGoal} onChange={e=>setEGoal(Number(e.target.value))} />
-                <span style={{color:"#666", fontSize:12}}>/7</span>
+                <span style={{color:"#93a489", fontSize:12}}>/7</span>
               </div>
             )}
           </div>
@@ -528,7 +534,7 @@
 
       return (
         <div style={{paddingBottom:8}}>
-          <p style={{color:"#444", fontSize:12, marginBottom:12}}>Reordena, edita ou remove pilares.</p>
+          <p style={{color:"#68805f", fontSize:12, marginBottom:12}}>Reordena, edita ou remove pilares.</p>
           {pillars.map((p,idx) => (
             <div key={p.id} style={editing===p.id ? S.editCard : S.settingsItem}>
               {editing===p.id
@@ -542,8 +548,8 @@
                       </div>
                       <span style={S.cardIcon}>{p.icon}</span>
                       <div>
-                        <div style={{color:"#e0e0e0", fontSize:14}}>{p.name}</div>
-                        <div style={{color:"#555", fontSize:11}}>{p.type==="daily"?`Diário · meta ${p.goal}/7`:"Semanal"}</div>
+                        <div style={{color:"#e6dcc3", fontSize:14}}>{p.name}</div>
+                        <div style={{color:"#7a8f72", fontSize:11}}>{p.type==="daily"?`Diário · meta ${p.goal}/7`:"Semanal"}</div>
                       </div>
                     </div>
                     <button style={S.editBtn} onClick={()=>startEdit(p)}>Editar</button>
@@ -562,59 +568,59 @@
 
     // ── STYLES ────────────────────────────────────────────────────────────────
     const S = {
-      app:         { background:"#0e0e0e", minHeight:"100vh", color:"#e8e8e8", maxWidth:480, margin:"0 auto", display:"flex", flexDirection:"column" },
-      header:      { padding:"16px 16px 10px", borderBottom:"1px solid #1a1a1a", display:"flex", justifyContent:"space-between", alignItems:"center", position:"sticky", top:0, background:"#0e0e0e", zIndex:10 },
+      app:         { background:"#0b140c", minHeight:"100vh", color:"#ece3cb", maxWidth:480, margin:"0 auto", display:"flex", flexDirection:"column" },
+      header:      { padding:"16px 16px 10px", borderBottom:"1px solid #1b2d1d", display:"flex", justifyContent:"space-between", alignItems:"center", position:"sticky", top:0, background:"#0b140c", zIndex:10 },
       headerTitle: { fontSize:18, fontWeight:700, letterSpacing:"-0.5px" },
-      headerWeek:  { fontSize:11, color:"#3a3a3a" },
+      headerWeek:  { fontSize:11, color:"#5c7656" },
       content:     { flex:1, overflowY:"auto", padding:"8px 12px 90px" },
-      nav:         { position:"fixed", bottom:0, left:"50%", transform:"translateX(-50%)", width:"100%", maxWidth:480, display:"flex", background:"#111", borderTop:"1px solid #1a1a1a", zIndex:20 },
-      navBtn:      { flex:1, background:"none", border:"none", color:"#3a3a3a", padding:"10px 4px", cursor:"pointer", display:"flex", flexDirection:"column", alignItems:"center", gap:2 },
-      navActive:   { color:"#a78bfa" },
+      nav:         { position:"fixed", bottom:0, left:"50%", transform:"translateX(-50%)", width:"100%", maxWidth:480, display:"flex", background:"#0e1a10", borderTop:"1px solid #1b2d1d", zIndex:20 },
+      navBtn:      { flex:1, background:"none", border:"none", color:"#5c7656", padding:"10px 4px", cursor:"pointer", display:"flex", flexDirection:"column", alignItems:"center", gap:2 },
+      navActive:   { color:"#fcefce" },
       navIcon:     { fontSize:18 },
       navLabel:    { fontSize:10 },
-      card:        { background:"#141414", borderRadius:10, padding:"12px 14px", marginBottom:8, borderLeft:"3px solid #222", transition:"border-color 0.25s" },
+      card:        { background:"#122014", borderRadius:10, padding:"12px 14px", marginBottom:8, borderLeft:"3px solid #224321", transition:"border-color 0.25s" },
       cardHead:    { display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:10 },
       cardLeft:    { display:"flex", alignItems:"center", gap:8 },
       cardIcon:    { fontSize:16 },
       cardName:    { fontSize:14, fontWeight:600 },
-      iconBtn:     { background:"none", border:"none", color:"#444", cursor:"pointer", fontSize:15, padding:"2px 4px" },
+      iconBtn:     { background:"none", border:"none", color:"#68805f", cursor:"pointer", fontSize:15, padding:"2px 4px" },
       daysRow:     { display:"flex", gap:4, justifyContent:"space-between" },
-      dayBtn:      { flex:1, background:"#1c1c1c", border:"1px solid #252525", borderRadius:6, padding:"6px 2px", cursor:"pointer", display:"flex", flexDirection:"column", alignItems:"center", gap:2 },
-      dayToday:    { borderColor:"#444" },
-      dayChecked:  { background:"#192619", borderColor:"#4ade80" },
-      dayOver:     { background:"#1e1028", borderColor:"#c084fc" },
-      dayLabel:    { fontSize:9, color:"#555" },
-      dayCheck:    { fontSize:12, color:"#e8e8e8" },
+      dayBtn:      { flex:1, background:"#1a2d1c", border:"1px solid #2c4d2e", borderRadius:6, padding:"6px 2px", cursor:"pointer", display:"flex", flexDirection:"column", alignItems:"center", gap:2 },
+      dayToday:    { borderColor:"#68805f" },
+      dayChecked:  { background:"#1b3a20", borderColor:"#62b36b" },
+      dayOver:     { background:"#2a3a12", borderColor:"#b8f25a" },
+      dayLabel:    { fontSize:9, color:"#7a8f72" },
+      dayCheck:    { fontSize:12, color:"#ece3cb" },
       progressLine:{ marginTop:6, fontSize:12 },
-      statusBtn:   { background:"#1c1c1c", border:"1px solid #252525", borderRadius:8, padding:"8px 14px", cursor:"pointer", display:"flex", alignItems:"center", gap:8, width:"100%" },
-      statusLabel: { fontSize:13, color:"#777" },
-      overlay:     { position:"fixed", inset:0, background:"rgba(0,0,0,0.82)", zIndex:50, display:"flex", alignItems:"flex-end", justifyContent:"center" },
-      modal:       { background:"#161616", borderRadius:"16px 16px 0 0", padding:"20px 16px 36px", width:"100%", maxWidth:480, maxHeight:"80vh", overflowY:"auto" },
+      statusBtn:   { background:"#1a2d1c", border:"1px solid #2c4d2e", borderRadius:8, padding:"8px 14px", cursor:"pointer", display:"flex", alignItems:"center", gap:8, width:"100%" },
+      statusLabel: { fontSize:13, color:"#a3b398" },
+      overlay:     { position:"fixed", inset:0, background:"rgba(4,10,5,0.84)", zIndex:50, display:"flex", alignItems:"flex-end", justifyContent:"center" },
+      modal:       { background:"#152718", borderRadius:"16px 16px 0 0", padding:"20px 16px 36px", width:"100%", maxWidth:480, maxHeight:"80vh", overflowY:"auto" },
       modalHead:   { display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:4 },
       modalTitle:  { fontSize:16, fontWeight:700 },
-      modalSub:    { color:"#555", fontSize:13, marginBottom:14 },
-      closeBtn:    { background:"none", border:"none", color:"#555", fontSize:18, cursor:"pointer", padding:4 },
-      ideaItem:    { display:"flex", gap:10, alignItems:"flex-start", padding:"10px 12px", background:"#1c1c1c", borderRadius:8 },
-      ideaArrow:   { color:"#a78bfa", fontSize:13, flexShrink:0, marginTop:1 },
-      ideaText:    { fontSize:14, color:"#d0d0d0", lineHeight:1.45 },
-      refreshBtn:  { width:"100%", background:"#1c1c1c", border:"1px solid #252525", borderRadius:8, color:"#a78bfa", padding:"10px", cursor:"pointer", fontSize:14 },
-      noteInput:   { width:"100%", background:"#1c1c1c", border:"1px solid #252525", borderRadius:8, color:"#e8e8e8", padding:"12px", fontSize:14, resize:"vertical", marginBottom:12, lineHeight:1.5, outline:"none" },
-      saveBtn:     { background:"#a78bfa", border:"none", borderRadius:8, color:"#fff", padding:"10px 18px", cursor:"pointer", fontSize:14, fontWeight:600 },
-      cancelBtn:   { background:"#1c1c1c", border:"1px solid #252525", borderRadius:8, color:"#777", padding:"10px 14px", cursor:"pointer", fontSize:14 },
-      deleteBtn:   { background:"none", border:"1px solid #3a1818", borderRadius:8, color:"#f87171", padding:"10px 14px", cursor:"pointer", fontSize:14 },
-      weekSelect:  { width:"100%", background:"#1c1c1c", border:"1px solid #252525", borderRadius:8, color:"#e8e8e8", padding:"10px 12px", fontSize:14, cursor:"pointer" },
-      histNote:    { color:"#555", fontSize:12, marginTop:6, fontStyle:"italic" },
-      settingsItem:{ background:"#141414", borderRadius:10, padding:"10px 12px", marginBottom:6, border:"1px solid #1a1a1a" },
+      modalSub:    { color:"#7a8f72", fontSize:13, marginBottom:14 },
+      closeBtn:    { background:"none", border:"none", color:"#7a8f72", fontSize:18, cursor:"pointer", padding:4 },
+      ideaItem:    { display:"flex", gap:10, alignItems:"flex-start", padding:"10px 12px", background:"#1a2d1c", borderRadius:8 },
+      ideaArrow:   { color:"#fcefce", fontSize:13, flexShrink:0, marginTop:1 },
+      ideaText:    { fontSize:14, color:"#d6cdb4", lineHeight:1.45 },
+      refreshBtn:  { width:"100%", background:"#1a2d1c", border:"1px solid #2c4d2e", borderRadius:8, color:"#fcefce", padding:"10px", cursor:"pointer", fontSize:14 },
+      noteInput:   { width:"100%", background:"#1a2d1c", border:"1px solid #2c4d2e", borderRadius:8, color:"#ece3cb", padding:"12px", fontSize:14, resize:"vertical", marginBottom:12, lineHeight:1.5, outline:"none" },
+      saveBtn:     { background:"#fcefce", border:"none", borderRadius:8, color:"#16301a", padding:"10px 18px", cursor:"pointer", fontSize:14, fontWeight:600 },
+      cancelBtn:   { background:"#1a2d1c", border:"1px solid #2c4d2e", borderRadius:8, color:"#a3b398", padding:"10px 14px", cursor:"pointer", fontSize:14 },
+      deleteBtn:   { background:"none", border:"1px solid #4a2a22", borderRadius:8, color:"#e8806e", padding:"10px 14px", cursor:"pointer", fontSize:14 },
+      weekSelect:  { width:"100%", background:"#1a2d1c", border:"1px solid #2c4d2e", borderRadius:8, color:"#ece3cb", padding:"10px 12px", fontSize:14, cursor:"pointer" },
+      histNote:    { color:"#7a8f72", fontSize:12, marginTop:6, fontStyle:"italic" },
+      settingsItem:{ background:"#122014", borderRadius:10, padding:"10px 12px", marginBottom:6, border:"1px solid #1b2d1d" },
       settingsRow: { display:"flex", justifyContent:"space-between", alignItems:"center" },
       orderBtns:   { display:"flex", flexDirection:"column", gap:1 },
-      orderBtn:    { background:"none", border:"none", color:"#3a3a3a", cursor:"pointer", fontSize:10, padding:"1px 4px", lineHeight:1 },
-      editBtn:     { background:"none", border:"1px solid #252525", borderRadius:6, color:"#777", padding:"5px 10px", cursor:"pointer", fontSize:12 },
-      editCard:    { background:"#141414", borderRadius:10, padding:"14px 12px", marginBottom:8, border:"1px solid #a78bfa33" },
+      orderBtn:    { background:"none", border:"none", color:"#5c7656", cursor:"pointer", fontSize:10, padding:"1px 4px", lineHeight:1 },
+      editBtn:     { background:"none", border:"1px solid #2c4d2e", borderRadius:6, color:"#a3b398", padding:"5px 10px", cursor:"pointer", fontSize:12 },
+      editCard:    { background:"#122014", borderRadius:10, padding:"14px 12px", marginBottom:8, border:"1px solid #fcefce33" },
       editRow:     { display:"flex", gap:8, marginBottom:10, alignItems:"center" },
-      editInput:   { background:"#1c1c1c", border:"1px solid #252525", borderRadius:6, color:"#e8e8e8", padding:"8px 10px", fontSize:14, outline:"none" },
-      editSelect:  { background:"#1c1c1c", border:"1px solid #252525", borderRadius:6, color:"#e8e8e8", padding:"8px 10px", fontSize:14, cursor:"pointer" },
-      addBtn:      { width:"100%", background:"none", border:"1px dashed #252525", borderRadius:10, color:"#a78bfa", padding:"12px", cursor:"pointer", fontSize:14, marginTop:4 },
-      toast:       { position:"fixed", top:60, left:"50%", transform:"translateX(-50%)", background:"#a78bfa", color:"#fff", borderRadius:20, padding:"8px 18px", fontSize:13, fontWeight:600, zIndex:100, whiteSpace:"nowrap" },
+      editInput:   { background:"#1a2d1c", border:"1px solid #2c4d2e", borderRadius:6, color:"#ece3cb", padding:"8px 10px", fontSize:14, outline:"none" },
+      editSelect:  { background:"#1a2d1c", border:"1px solid #2c4d2e", borderRadius:6, color:"#ece3cb", padding:"8px 10px", fontSize:14, cursor:"pointer" },
+      addBtn:      { width:"100%", background:"none", border:"1px dashed #2c4d2e", borderRadius:10, color:"#fcefce", padding:"12px", cursor:"pointer", fontSize:14, marginTop:4 },
+      toast:       { position:"fixed", top:60, left:"50%", transform:"translateX(-50%)", background:"#fcefce", color:"#16301a", borderRadius:20, padding:"8px 18px", fontSize:13, fontWeight:600, zIndex:100, whiteSpace:"nowrap" },
     };
 
     ReactDOM.createRoot(document.getElementById("root")).render(<App />);
