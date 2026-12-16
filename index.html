@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#224321" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="application-name" content="Seeds" />
+  <meta name="apple-mobile-web-app-title" content="Seeds" />
+  <title>Seeds</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.2/babel.min.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; background: #17120e; color: #f1e6cb; font-family: 'Inter', system-ui, -apple-system, sans-serif; -webkit-tap-highlight-color: transparent; overscroll-behavior: none; }
+    #root { height: 100%; }
+    button { font-family: inherit; }
+    textarea, input, select { font-family: inherit; }
+    ::-webkit-scrollbar { display: none; }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect, useRef } = React;
+
+    // ── IDEA BANK ──────────────────────────────────────────────────────────────
+    const IDEA_BANK = {
+      family: [
+        "Leve o Eros para um passeio de 30 min no parque ou à beira-mar",
+        "Prepare um café da manhã especial para a Tati, sem pressa",
+        "Tarde no sofá com o Eros: música, colo e nada de celular",
+        "Passeio no fim da tarde pelo centro de Torremolinos, com o carrinho",
+        "Sessão de fotos em família: 30 min registrando momentos simples",
+        "Cozinhem algo juntos, com o Eros no carrinho ao lado",
+        "Sentem na varanda ou num café perto de casa, sem distrações digitais",
+        "Leia em voz alta para o Eros: qualquer coisa serve, ele curte o tom",
+        "Passeio na praia no fim do dia, quando já está mais fresco",
+        "Jantar sem telas, só com música de fundo e conversa",
+      ],
+      meditate: [
+        "10 min de respiração 4-7-8 antes de pegar o celular de manhã",
+        "Body scan de 10 min antes de dormir",
+        "Yoga nidra guiado de 10 min na pausa do almoço",
+        "Meditação caminhando: 10 min pelo bairro com atenção plena",
+        "Respiração quadrada (4-4-4-4) antes de um ensaio ou sessão criativa",
+        "10 min de silêncio logo cedo, antes de começar a trabalhar",
+        "Alongamento com respiração consciente na pausa do trabalho",
+        "Meditação de gratidão: 3 coisas concretas do dia e 10 min de silêncio",
+      ],
+      exercise: [
+        "Capoeira, na segunda, quarta ou sexta",
+        "Yoga em casa nos dias de home office (de manhã ou no almoço)",
+        "Corrida curta de 20 a 30 min pelo calçadão de Torremolinos",
+        "Caminhada rápida de 30 min subindo em direção ao interior",
+        "Natação: a praia está logo ali, aproveite a baixa temporada",
+        "Mobilidade e alongamento de 20 min entre as sessões de trabalho",
+        "Treino em casa só com o peso do corpo: 3 séries de flexão, agachamento e prancha",
+        "Pedalada pelo calçadão até Málaga, se você conseguir uma bicicleta",
+      ],
+      compose: [
+        "Abra o Reaper e faça um loop de 2 min, sem pressão para terminar",
+        "Teste um plugin que você tem instalado mas nunca usou a fundo",
+        "Monte uma paleta de sons ambiente para um jogo imaginário",
+        "Pegue uma faixa parada e refine só uma parte dela, nem que seja pouca coisa",
+        "Grave uma ideia de guitarra em 3 takes e fique com a melhor",
+        "Faça sound design com 3 objetos do cotidiano (gravar e processar)",
+        "Crie uma cena sonora de 60 segundos só com sons que você já tem na biblioteca",
+        "Componha com restrições: só 3 instrumentos e 90 BPM fixo",
+        "Retome uma música antiga e mude só a percussão",
+        "Dedique 2 h a estudar a paleta sonora de um jogo que você admira",
+      ],
+      rehearse: [
+        "Ensaio (solo ou com a banda): deixar 1 música redonda do começo ao fim",
+        "Prática solo: trabalhe as partes mais difíceis do seu repertório",
+        "Grave você tocando uma música inteira e ouça com olhar crítico",
+        "Ensaio de voz: aquecimento e dinâmica em 2 músicas",
+        "Trabalhe as transições entre as músicas: o que acontece entre uma faixa e outra ao vivo",
+        "Teste uma versão diferente (andamento, energia, arranjo) de uma música existente",
+        "Sessão de improviso de 20 min, sem partitura: só groove e intuição",
+      ],
+      study: [
+        "Leia um capítulo de um livro de áudio para games ou sound design",
+        "Assista a um tutorial técnico de FMOD, Reaper ou Cubase",
+        "Leia um artigo sobre implementação de áudio no Unity",
+        "Estude um compositor de trilhas de games que você admira e analise o processo dele",
+        "Aprenda um recurso do pixi.js que você ainda não domina",
+        "Leia sobre psicoacústica aplicada, 30 a 45 min focado",
+        "Reveja a documentação do FMOD com um caso real em mente",
+        "Ouça um podcast de game audio enquanto caminha ou cozinha",
+        "Estude o portfólio de sound designers que trabalham em jogos AAA",
+        "Analise o áudio de uma fase específica de um jogo e desmonte as camadas",
+      ],
+      explore: [
+        "Almoce num restaurante de Málaga onde você nunca entrou. Sem Google Maps: entre e experimente",
+        "Suba até o Castelo de Gibralfaro, de manhã cedo, pela vista",
+        "Mercado de Atarazanas, em Málaga: passeio e petiscos locais",
+        "Explore a pé um bairro de Málaga que você ainda não conhece (El Perchel, La Trinidad)",
+        "Tapas crawl por Torremolinos: escolha 3 bares onde você nunca entrou",
+        "Vá a uma praia diferente da de sempre, como Benalmádena ou Fuengirola",
+        "Suba de carro ou de ônibus até os Montes de Málaga: trilha curta, vista enorme",
+        "Explore o Soho de Málaga: arte de rua e um café num lugar novo",
+        "Passe numa feirinha de fim de semana (mercadillo), sempre tem uma por perto",
+        "Peça um prato que você nunca comeu num restaurante local",
+        "Passe uma tarde no Museu Picasso ou no Centro Pompidou Málaga",
+        "Visite o Jardim Botânico La Concepción, em Málaga",
+        "Passeio de barco pela costa: saem barcos simples de Torremolinos",
+        "Passe um fim de semana explorando os parques naturais perto de Antequera",
+      ],
+      band: [
+        "Crie e agende um post para as redes da banda: foto, clipe ou um pensamento",
+        "Entre em contato com um organizador ou casa de shows de Málaga sobre um show",
+        "Atualize a bio e os links das redes sociais da banda",
+        "Envie uma música para 3 playlists ou blogs independentes",
+        "Grave um reel curto, nem que seja um riff de 30 segundos",
+        "Pesquise 5 festivais na Espanha com inscrição aberta e inscreva a banda em um",
+        "Responda comentários e construa comunidade nas redes: 30 min focado",
+        "Crie uma arte simples para uma música no Canva ou com IA",
+        "Escreva uma apresentação curta da banda para enviar à imprensa",
+        "Atualize o EPK (press kit) com o material mais recente",
+        "Entre em contato com outra banda de Málaga para explorar uma colaboração ou um show em conjunto",
+      ],
+      sound: [
+        "Atualize o portfólio com um projeto recente, mesmo que seja de slots",
+        "Publique um breakdown curto de sound design nas redes (LinkedIn, X)",
+        "Entre em contato com um game dev indie pelo Discord, itch.io ou LinkedIn",
+        "Dedique 2 h a criar uma demo específica para jogos de investigação ou terror",
+        "Pesquise estúdios que fazem jogos narrativos e mande uma candidatura",
+        "Crie um clipe de sound design de 60 segundos para compartilhar online",
+        "Participe de uma game jam online como sound designer",
+        "Comente o trabalho de outros sound designers e faça networking de verdade",
+        "Escreva um post sobre o seu processo de som para jogos de investigação",
+        "Atualize o LinkedIn com uma conquista ou projeto recente",
+        "Pesquise e liste 10 estúdios que fazem o tipo de jogo em que você quer trabalhar",
+      ],
+      brazil: [
+        "Ligue ou faça uma videochamada para alguém da família e coloque a conversa em dia",
+        "Mande fotos recentes do Eros para o grupo da família",
+        "Mande um áudio para um amigo do Brasil com quem você não fala há tempos",
+        "Faça uma ligação mais longa no fim de semana para um familiar próximo",
+        "Compartilhe um momento do Eros em tempo real com os avós ou tios",
+      ],
+    };
+
+    const PILLARS_DEFAULT = [
+      { id: "family",   name: "Tempo em Família",                type: "daily",  goal: 5, icon: "🏠" },
+      { id: "meditate", name: "Meditar",                    type: "daily",  goal: 5, icon: "🧘" },
+      { id: "exercise", name: "Exercício",                    type: "daily",  goal: 3, icon: "💪" },
+      { id: "compose",  name: "Compor / Produzir",           type: "weekly",          icon: "🎵" },
+      { id: "rehearse", name: "Ensaiar",                    type: "weekly",          icon: "🎸" },
+      { id: "study",    name: "Ler / Estudar",                type: "weekly",          icon: "📖" },
+      { id: "explore",  name: "Explorar Algo Novo",       type: "weekly",          icon: "🌍" },
+      { id: "band",     name: "Carreira (Banda)",         type: "weekly",          icon: "🎤" },
+      { id: "sound",    name: "Carreira (Sound Design)", type: "weekly",          icon: "🔊" },
+      { id: "brazil",   name: "Contato com o Brasil",              type: "weekly",          icon: "🇧🇷" },
+    ];
+
+    const TWO_STATE = ["rehearse", "brazil"];   // only "não feito" / "feito"
+    const C   = { none: "#6b5640", started: "#d9824a", partial: "#e3b447", done: "#6fb86f", over: "#c9f064" };
+    const INK = "#2a1f14";   // dark brown text on filled colours
+    const EMO = "grayscale(1) sepia(1) saturate(.6) brightness(1.1)";   // tints emoji to the cream palette
+    const OLD_NAMES = { family:"Family Time", meditate:"Meditate", exercise:"Exercise", compose:"Compose / Produce", rehearse:"Rehearse", study:"Read / Study", explore:"Explore Something New", band:"Build Career (Band)", sound:"Build Career (Sound Design)", brazil:"Contact Brazil" };
+    const accentOf = (d, p) => {
+      if (Array.isArray(d.days)) {
+        const n = d.days.filter(Boolean).length;
+        return n > p.goal ? C.over : n >= p.goal ? C.done : n >= p.goal / 2 ? C.partial : n > 0 ? C.started : C.none;
+      }
+      return C[d.status] || C.none;
+    };
+    const Dot = ({ status }) => (
+      <span style={{ display:"inline-block", width:14, height:14, borderRadius:"50%", boxSizing:"border-box", background: status==="none" ? "transparent" : C[status], border: status==="none" ? "2px solid #a89874" : "none" }} />
+    );
+    const normalizeStatuses = w => {   // "started" (brief 4-step trial) -> "partial"
+      Object.values(w).forEach(wk => Object.values(wk).forEach(d => { if (d && d.status === "started") d.status = "partial"; }));
+      return w;
+    };
+    const migrateWeekKeys = w => {          // old keys were UTC-shifted (a Sunday in Spain) -> real Monday
+      const out = {};
+      Object.keys(w).forEach(k => {
+        const d = new Date(k + "T00:00:00Z");
+        if (d.getUTCDay() === 0) d.setUTCDate(d.getUTCDate() + 1);
+        out[d.toISOString().slice(0, 10)] = w[k];
+      });
+      return out;
+    };
+    const STATUS_LABELS = { none: "Não feito", partial: "Em progresso", done: "Feito" };
+    const DAY_LABELS    = ["Seg","Ter","Qua","Qui","Sex","Sáb","Dom"];
+
+    const getWeekKey = (d = new Date()) => {
+      const x = new Date(d); x.setHours(0,0,0,0);
+      x.setDate(x.getDate() - (x.getDay() === 0 ? 6 : x.getDay() - 1));
+      return [x.getFullYear(), String(x.getMonth()+1).padStart(2,"0"), String(x.getDate()).padStart(2,"0")].join("-");
+    };
+    const getDayIndex = (d = new Date()) => { const n = d.getDay(); return n === 0 ? 6 : n - 1; };
+    const weekLabel = k => "Semana de " + new Date(k + "T12:00:00").toLocaleDateString("pt-BR", { day:"numeric", month:"short" }).replace(".", "");
+
+    const shufflePick = (arr, n) => {
+      const a = [...arr];
+      for (let i = a.length-1; i>0; i--) { const j = Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; }
+      return a.slice(0,n);
+    };
+
+    const getIdeas = (pillarId) => {
+      const bank = IDEA_BANK[pillarId] || [];
+      return shufflePick(bank, 5);
+    };
+
+    const initWeek = (pillars) => {
+      const d = {};
+      pillars.forEach(p => {
+        d[p.id] = p.type === "daily"
+          ? { days: Array(7).fill(false), note: "" }
+          : { status: "none", note: "" };
+      });
+      return d;
+    };
+
+    const LS_KEY = "lifepillars_v3";
+    const load = () => { try { const r = localStorage.getItem(LS_KEY); return r ? JSON.parse(r) : null; } catch { return null; } };
+    const save = (s) => { try { localStorage.setItem(LS_KEY, JSON.stringify(s)); } catch {} };
+
+    // ── APP ───────────────────────────────────────────────────────────────────
+    function App() {
+      const [pillars,      setPillars]      = useState(PILLARS_DEFAULT);
+      const [weeks,        setWeeks]        = useState({});
+      const [today, setToday] = useState(() => new Date());
+      const currentWeek = getWeekKey(today);
+      const [tab,          setTab]          = useState("home");
+      const [ideasTarget,  setIdeasTarget]  = useState(null);
+      const [noteTarget,   setNoteTarget]   = useState(null);
+      const [toast,        setToast]        = useState(null);
+      const [histWeek,     setHistWeek]     = useState(null);
+
+      useEffect(() => {
+        const saved = load();
+        if (saved) {
+          if (saved.pillars) setPillars(saved.pillars.map(p => OLD_NAMES[p.id] === p.name ? { ...p, name: PILLARS_DEFAULT.find(d => d.id === p.id).name } : p));
+          if (saved.weeks)   setWeeks(normalizeStatuses(migrateWeekKeys(saved.weeks)));
+        }
+      }, []);
+
+      useEffect(() => {   // installed app stays alive in the background: refresh the date when it comes back
+        const f = () => { if (!document.hidden) setToday(new Date()); };
+        document.addEventListener("visibilitychange", f);
+        return () => document.removeEventListener("visibilitychange", f);
+      }, []);
+
+      useEffect(() => { save({ pillars, weeks }); }, [pillars, weeks]);
+
+      useEffect(() => {
+        setWeeks(w => {
+          const cur = w[currentWeek] || {};
+          const next = { ...cur };
+          let changed = !w[currentWeek];
+          pillars.forEach(p => {
+            const d = cur[p.id];
+            const ok = d && (p.type === "daily" ? Array.isArray(d.days) : typeof d.status === "string");
+            if (!ok) { next[p.id] = { ...initWeek([p])[p.id], note: d?.note || "" }; changed = true; }
+          });
+          return changed ? { ...w, [currentWeek]: next } : w;
+        });
+      }, [currentWeek, pillars]);
+
+      const showToast = (msg) => { setToast(msg); setTimeout(() => setToast(null), 2200); };
+      const weekData  = weeks[currentWeek] || {};
+      const todayIdx  = getDayIndex(today);
+      const weekKeys  = Object.keys(weeks).sort().reverse();
+
+      const toggleDay = (pid, di) => setWeeks(w => {
+        const wk = { ...w[currentWeek] };
+        const p  = { ...wk[pid], days: [...wk[pid].days] };
+        p.days[di] = !p.days[di];
+        wk[pid] = p;
+        return { ...w, [currentWeek]: wk };
+      });
+
+      const cycleStatus = (pid) => setWeeks(w => {
+        const wk = { ...w[currentWeek] };
+        const p  = { ...wk[pid] };
+        p.status = TWO_STATE.includes(pid) ? (p.status === "done" ? "none" : "done")
+          : { none: "partial", partial: "done", done: "none" }[p.status] || "none";
+        wk[pid] = p;
+        return { ...w, [currentWeek]: wk };
+      });
+
+      const saveNote = (pid, text) => {
+        setWeeks(w => {
+          const wk = { ...w[currentWeek] };
+          wk[pid] = { ...wk[pid], note: text };
+          return { ...w, [currentWeek]: wk };
+        });
+        setNoteTarget(null);
+        showToast("Nota salva");
+      };
+
+      return (
+        <div style={S.app}>
+          {toast && <div style={S.toast}>{toast}</div>}
+
+          <div style={S.header}>
+            <span style={S.headerTitle}>Seeds</span>
+            <span style={S.headerWeek}>{weekLabel(currentWeek)}</span>
+          </div>
+
+          <div style={S.content}>
+            {tab === "home" && (
+              <HomeTab pillars={pillars} weekData={weekData} todayIdx={todayIdx}
+                onToggleDay={toggleDay} onCycleStatus={cycleStatus}
+                onIdeas={setIdeasTarget} onNote={setNoteTarget} />
+            )}
+            {tab === "history" && (
+              <HistoryTab pillars={pillars} weeks={weeks} weekKeys={weekKeys}
+                selected={histWeek} onSelect={setHistWeek} />
+            )}
+            {tab === "settings" && (
+              <SettingsTab pillars={pillars} setPillars={setPillars} showToast={showToast} />
+            )}
+          </div>
+
+          <nav style={S.nav}>
+            {[
+              { id:"home",     label:"Hoje",      icon:"◉" },
+              { id:"history",  label:"Histórico", icon:"◷" },
+              { id:"settings", label:"Pilares",   icon:"⊞" },
+            ].map(t => (
+              <button key={t.id} style={{...S.navBtn, ...(tab===t.id ? S.navActive : {})}} onClick={() => setTab(t.id)}>
+                <span style={S.navIcon}>{t.icon}</span>
+                <span style={S.navLabel}>{t.label}</span>
+              </button>
+            ))}
+          </nav>
+
+          {ideasTarget && <IdeasModal pillarId={ideasTarget.id} pillarName={ideasTarget.name} pillarIcon={ideasTarget.icon} onClose={() => setIdeasTarget(null)} />}
+          {noteTarget  && (
+            <NoteModal
+              pillar={pillars.find(p => p.id === noteTarget)}
+              current={weekData[noteTarget]?.note || ""}
+              onSave={t => saveNote(noteTarget, t)}
+              onClose={() => setNoteTarget(null)} />
+          )}
+        </div>
+      );
+    }
+
+    // ── HOME ──────────────────────────────────────────────────────────────────
+    function HomeTab({ pillars, weekData, todayIdx, onToggleDay, onCycleStatus, onIdeas, onNote }) {
+      return (
+        <div style={{ paddingBottom: 8 }}>
+          {pillars.map(p => {
+            const data = weekData[p.id];
+            if (!data || (p.type === "daily") !== Array.isArray(data.days)) return null;
+            return <PillarCard key={p.id} pillar={p} data={data} todayIdx={todayIdx}
+              onToggleDay={onToggleDay} onCycleStatus={onCycleStatus}
+              onIdeas={onIdeas} onNote={onNote} />;
+          })}
+        </div>
+      );
+    }
+
+    function PillarCard({ pillar, data, todayIdx, onToggleDay, onCycleStatus, onIdeas, onNote }) {
+      const isDaily  = pillar.type === "daily";
+      const count    = isDaily ? data.days.filter(Boolean).length : 0;
+      const goalMet  = isDaily && count >= pillar.goal;
+      const overGoal = isDaily && count > pillar.goal;
+
+      const accent = accentOf(data, pillar);
+
+      return (
+        <div style={{...S.card, borderLeftColor: accent}}>
+          <div style={S.cardHead}>
+            <div style={S.cardLeft}>
+              <span style={S.cardIcon}>{pillar.icon}</span>
+              <span style={S.cardName}>{pillar.name}</span>
+            </div>
+            <div style={{display:"flex", gap:4}}>
+              <button style={S.iconBtn} onClick={() => onNote(pillar.id)}>{data.note ? <span style={S.emo}>📝</span> : "✎"}</button>
+              <button style={S.iconBtn} onClick={() => onIdeas(pillar)}><span style={S.emo}>💡</span></button>
+            </div>
+          </div>
+
+          {isDaily ? (
+            <>
+              <div style={S.daysRow}>
+                {DAY_LABELS.map((label, i) => {
+                  const checked = data.days[i];
+                  return (
+                    <button key={i} onClick={() => onToggleDay(pillar.id, i)}
+                      style={{...S.dayBtn, ...(i===todayIdx?S.dayToday:{}), ...(checked?{background:accent, borderColor:accent}:{})}}>
+                      <span style={{...S.dayLabel, ...(checked?{color:INK, fontWeight:700}:{})}}>{label}</span>
+                      <span style={{...S.dayCheck, ...(checked?{color:INK, fontWeight:700}:{})}}>{checked ? "✓" : "·"}</span>
+                    </button>
+                  );
+                })}
+              </div>
+              <div style={S.progressLine}>
+                <span style={{color: count>0 ? accent : "#9a8a6e", fontWeight: goalMet ? 700 : 400}}>
+                  {count}/{pillar.goal}
+                  {goalMet && !overGoal && "  ✓ meta atingida"}
+                  {overGoal && "  ✦ meta superada"}
+                </span>
+              </div>
+            </>
+          ) : (
+            <button style={S.statusBtn} onClick={() => onCycleStatus(pillar.id)}>
+              <Dot status={data.status} />
+              <span style={{...S.statusLabel, ...(data.status!=="none"?{color:accent, fontWeight:600}:{})}}>{STATUS_LABELS[data.status]}</span>
+            </button>
+          )}
+        </div>
+      );
+    }
+
+    // ── IDEAS MODAL ───────────────────────────────────────────────────────────
+    function IdeasModal({ pillarId, pillarName, pillarIcon, onClose }) {
+      const [ideas, setIdeas] = useState(() => getIdeas(pillarId));
+      return (
+        <div style={S.overlay} onClick={onClose}>
+          <div style={S.modal} onClick={e => e.stopPropagation()}>
+            <div style={S.modalHead}>
+              <span style={S.modalTitle}><span style={S.cardIcon}>{pillarIcon}</span> {pillarName}</span>
+              <button style={S.closeBtn} onClick={onClose}>✕</button>
+            </div>
+            <p style={S.modalSub}>Ideias para esta semana</p>
+            <div style={{display:"flex", flexDirection:"column", gap:8, marginBottom:14}}>
+              {ideas.length === 0
+                ? <p style={{color:"#9a8a6e", fontSize:14}}>Sem ideias para este pilar ainda.</p>
+                : ideas.map((idea,i) => (
+                  <div key={i} style={S.ideaItem}>
+                    <span style={S.ideaArrow}>→</span>
+                    <span style={S.ideaText}>{idea}</span>
+                  </div>
+                ))
+              }
+            </div>
+            <button style={S.refreshBtn} onClick={() => setIdeas(getIdeas(pillarId))}>↻ Outras ideias</button>
+          </div>
+        </div>
+      );
+    }
+
+    // ── NOTE MODAL ────────────────────────────────────────────────────────────
+    function NoteModal({ pillar, current, onSave, onClose }) {
+      const [text, setText] = useState(current);
+      return (
+        <div style={S.overlay} onClick={onClose}>
+          <div style={S.modal} onClick={e => e.stopPropagation()}>
+            <div style={S.modalHead}>
+              <span style={S.modalTitle}><span style={S.cardIcon}>{pillar?.icon}</span> {pillar?.name}</span>
+              <button style={S.closeBtn} onClick={onClose}>✕</button>
+            </div>
+            <p style={S.modalSub}>Nota desta semana</p>
+            <textarea style={S.noteInput} value={text} onChange={e => setText(e.target.value)}
+              placeholder="O que quero focar esta semana neste pilar…" rows={6} autoFocus />
+            <button style={S.saveBtn} onClick={() => onSave(text)}>Salvar</button>
+          </div>
+        </div>
+      );
+    }
+
+    // ── HISTORY ───────────────────────────────────────────────────────────────
+    function HistoryTab({ pillars, weeks, weekKeys, selected, onSelect }) {
+      const displayWeek = selected || weekKeys[0];
+      const data = weeks[displayWeek] || {};
+      return (
+        <div>
+          <div style={{marginBottom:12}}>
+            <select style={S.weekSelect} value={displayWeek||""} onChange={e => onSelect(e.target.value)}>
+              {weekKeys.map(k => <option key={k} value={k}>{weekLabel(k)}</option>)}
+            </select>
+          </div>
+          {weekKeys.length === 0 && <p style={{color:"#9a8a6e", textAlign:"center", marginTop:40}}>Ainda sem histórico.</p>}
+          {displayWeek && pillars.map(p => {
+            const d = data[p.id]; if (!d) return null;
+            const isDaily = Array.isArray(d.days);
+            const count   = isDaily ? d.days.filter(Boolean).length : 0;
+            const accent  = accentOf(d, p);
+            return (
+              <div key={p.id} style={{...S.card, borderLeftColor:accent}}>
+                <div style={S.cardHead}>
+                  <div style={S.cardLeft}>
+                    <span style={S.cardIcon}>{p.icon}</span>
+                    <span style={S.cardName}>{p.name}</span>
+                  </div>
+                  {isDaily
+                    ? <span style={{color:count>0?accent:"#9a8a6e", fontSize:13}}>{count}{p.goal ? "/" + p.goal : ""}</span>
+                    : <Dot status={d.status} />}
+                </div>
+                {isDaily && (
+                  <div style={S.daysRow}>
+                    {DAY_LABELS.map((label,i) => (
+                      <div key={i} style={{...S.dayBtn, ...(d.days[i]?{background:accent, borderColor:accent}:{}), cursor:"default"}}>
+                        <span style={{...S.dayLabel, ...(d.days[i]?{color:INK, fontWeight:700}:{})}}>{label}</span>
+                        <span style={{...S.dayCheck, ...(d.days[i]?{color:INK, fontWeight:700}:{})}}>{d.days[i]?"✓":"·"}</span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+                {d.note ? <p style={S.histNote}><span style={S.emo}>📝</span> {d.note}</p> : null}
+              </div>
+            );
+          })}
+        </div>
+      );
+    }
+
+    // ── SETTINGS ──────────────────────────────────────────────────────────────
+    function SettingsTab({ pillars, setPillars, showToast }) {
+      const [editing,  setEditing]  = useState(null);
+      const [adding,   setAdding]   = useState(false);
+      const [eName,    setEName]    = useState("");
+      const [eIcon,    setEIcon]    = useState("");
+      const [eType,    setEType]    = useState("weekly");
+      const [eGoal,    setEGoal]    = useState(5);
+
+      const startEdit = p => { setEditing(p.id); setEName(p.name); setEIcon(p.icon); setEType(p.type); setEGoal(p.goal||5); };
+      const saveEdit  = () => {
+        setPillars(ps => ps.map(p => p.id===editing ? {...p, name:eName, icon:eIcon, type:eType, goal:eType==="daily"?eGoal:undefined} : p));
+        setEditing(null); showToast("Pilar atualizado");
+      };
+      const deletePillar = id => { setPillars(ps => ps.filter(p => p.id!==id)); setEditing(null); showToast("Pilar removido"); };
+      const addPillar = () => {
+        if (!eName.trim()) return;
+        const id = "p_"+Date.now();
+        setPillars(ps => [...ps, {id, name:eName, icon:eIcon||"⭐", type:eType, goal:eType==="daily"?eGoal:undefined}]);
+        setAdding(false); setEName(""); setEIcon(""); setEType("weekly"); setEGoal(5);
+        showToast("Pilar adicionado");
+      };
+      const moveUp   = i => { if(i===0) return; setPillars(ps=>{const a=[...ps];[a[i-1],a[i]]=[a[i],a[i-1]];return a;}); };
+      const moveDown = i => { setPillars(ps=>{if(i===ps.length-1)return ps;const a=[...ps];[a[i],a[i+1]]=[a[i+1],a[i]];return a;}); };
+
+      const resetForm = () => { setEName(""); setEIcon(""); setEType("weekly"); setEGoal(5); };
+
+      const EditForm = ({ onConfirm, onCancel, confirmLabel, showDelete }) => (
+        <div>
+          <div style={S.editRow}>
+            <input style={{...S.editInput, width:46}} value={eIcon} onChange={e=>setEIcon(e.target.value)} placeholder="🎵" />
+            <input style={{...S.editInput, flex:1}} value={eName} onChange={e=>setEName(e.target.value)} placeholder="Nome do pilar" autoFocus />
+          </div>
+          <div style={S.editRow}>
+            <select style={S.editSelect} value={eType} onChange={e=>setEType(e.target.value)}>
+              <option value="daily">Diário</option>
+              <option value="weekly">Semanal</option>
+            </select>
+            {eType==="daily" && (
+              <div style={{display:"flex", alignItems:"center", gap:6}}>
+                <span style={{color:"#b3a283", fontSize:12}}>Meta</span>
+                <input type="number" min={1} max={7} style={{...S.editInput, width:44}} value={eGoal} onChange={e=>setEGoal(Number(e.target.value))} />
+                <span style={{color:"#b3a283", fontSize:12}}>/7</span>
+              </div>
+            )}
+          </div>
+          <div style={S.editRow}>
+            <button style={S.saveBtn} onClick={onConfirm}>{confirmLabel}</button>
+            <button style={S.cancelBtn} onClick={onCancel}>Cancelar</button>
+            {showDelete && <button style={S.deleteBtn} onClick={() => deletePillar(editing)}>Remover</button>}
+          </div>
+        </div>
+      );
+
+      return (
+        <div style={{paddingBottom:8}}>
+          <p style={{color:"#a89874", fontSize:12, marginBottom:12}}>Reordene, edite ou remova seus pilares.</p>
+          {pillars.map((p,idx) => (
+            <div key={p.id} style={editing===p.id ? S.editCard : S.settingsItem}>
+              {editing===p.id
+                ? EditForm({ onConfirm: saveEdit, onCancel: () => setEditing(null), confirmLabel: "Salvar", showDelete: true })
+                : (
+                  <div style={S.settingsRow}>
+                    <div style={S.cardLeft}>
+                      <div style={S.orderBtns}>
+                        <button style={S.orderBtn} onClick={()=>moveUp(idx)}>▲</button>
+                        <button style={S.orderBtn} onClick={()=>moveDown(idx)}>▼</button>
+                      </div>
+                      <span style={S.cardIcon}>{p.icon}</span>
+                      <div>
+                        <div style={{color:"#e5d6b4", fontSize:14}}>{p.name}</div>
+                        <div style={{color:"#9a8a6e", fontSize:11}}>{p.type==="daily"?`Diário · meta ${p.goal}/7`:"Semanal"}</div>
+                      </div>
+                    </div>
+                    <button style={S.editBtn} onClick={()=>startEdit(p)}>Editar</button>
+                  </div>
+                )
+              }
+            </div>
+          ))}
+          {adding
+            ? <div style={S.editCard}>{EditForm({ onConfirm: addPillar, onCancel: () => { setAdding(false); resetForm(); }, confirmLabel: "Adicionar", showDelete: false })}</div>
+            : <button style={S.addBtn} onClick={()=>{setAdding(true);resetForm();}}>+ Novo pilar</button>
+          }
+        </div>
+      );
+    }
+
+    // ── STYLES ────────────────────────────────────────────────────────────────
+    const S = {
+      app:         { background:"#17120e", minHeight:"100vh", color:"#f1e6cb", maxWidth:480, margin:"0 auto", display:"flex", flexDirection:"column" },
+      header:      { padding:"16px 16px 10px", borderBottom:"1px solid #33291f", display:"flex", justifyContent:"space-between", alignItems:"center", position:"sticky", top:0, background:"#224321", zIndex:10 },
+      headerTitle: { fontSize:18, fontWeight:700, letterSpacing:"-0.5px" },
+      headerWeek:  { fontSize:11, color:"#a89874" },
+      content:     { flex:1, overflowY:"auto", padding:"8px 12px 90px" },
+      nav:         { position:"fixed", bottom:0, left:"50%", transform:"translateX(-50%)", width:"100%", maxWidth:480, display:"flex", background:"#224321", borderTop:"1px solid #33291f", zIndex:20 },
+      navBtn:      { flex:1, background:"none", border:"none", color:"#a89874", padding:"10px 4px", cursor:"pointer", display:"flex", flexDirection:"column", alignItems:"center", gap:2 },
+      navActive:   { color:"#fcefce" },
+      navIcon:     { fontSize:18 },
+      navLabel:    { fontSize:10 },
+      card:        { background:"#221b15", borderRadius:10, padding:"12px 14px", marginBottom:8, borderLeft:"3px solid #6b5640", transition:"border-color 0.25s" },
+      cardHead:    { display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:10 },
+      cardLeft:    { display:"flex", alignItems:"center", gap:8 },
+      cardIcon:    { fontSize:16, filter:EMO },
+      emo:         { filter:EMO },
+      cardName:    { fontSize:14, fontWeight:600 },
+      iconBtn:     { background:"none", border:"none", color:"#a89874", cursor:"pointer", fontSize:15, padding:"2px 4px" },
+      daysRow:     { display:"flex", gap:4, justifyContent:"space-between" },
+      dayBtn:      { flex:1, background:"#2f251b", border:"1px solid #4a3b2b", borderRadius:6, padding:"6px 2px", cursor:"pointer", display:"flex", flexDirection:"column", alignItems:"center", gap:2 },
+      dayToday:    { borderColor:"#e6d7b0", boxShadow:"0 0 0 1px #e6d7b0" },
+      dayLabel:    { fontSize:9, color:"#9a8a6e" },
+      dayCheck:    { fontSize:12, color:"#f1e6cb" },
+      progressLine:{ marginTop:6, fontSize:12 },
+      statusBtn:   { background:"#2f251b", border:"1px solid #4a3b2b", borderRadius:8, padding:"8px 14px", cursor:"pointer", display:"flex", alignItems:"center", gap:8, width:"100%" },
+      statusLabel: { fontSize:13, color:"#c4b595" },
+      overlay:     { position:"fixed", inset:0, background:"rgba(12,8,5,0.82)", zIndex:50, display:"flex", alignItems:"flex-end", justifyContent:"center" },
+      modal:       { background:"#2a2118", borderRadius:"16px 16px 0 0", padding:"20px 16px 36px", width:"100%", maxWidth:480, maxHeight:"80vh", overflowY:"auto" },
+      modalHead:   { display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:4 },
+      modalTitle:  { fontSize:16, fontWeight:700 },
+      modalSub:    { color:"#9a8a6e", fontSize:13, marginBottom:14 },
+      closeBtn:    { background:"none", border:"none", color:"#9a8a6e", fontSize:18, cursor:"pointer", padding:4 },
+      ideaItem:    { display:"flex", gap:10, alignItems:"flex-start", padding:"10px 12px", background:"#2f251b", borderRadius:8 },
+      ideaArrow:   { color:"#fcefce", fontSize:13, flexShrink:0, marginTop:1 },
+      ideaText:    { fontSize:14, color:"#d9c9a3", lineHeight:1.45 },
+      refreshBtn:  { width:"100%", background:"#2f251b", border:"1px solid #4a3b2b", borderRadius:8, color:"#fcefce", padding:"10px", cursor:"pointer", fontSize:14 },
+      noteInput:   { width:"100%", background:"#2f251b", border:"1px solid #4a3b2b", borderRadius:8, color:"#f1e6cb", padding:"12px", fontSize:14, resize:"vertical", marginBottom:12, lineHeight:1.5, outline:"none" },
+      saveBtn:     { background:"#fcefce", border:"none", borderRadius:8, color:"#2a1f14", padding:"10px 18px", cursor:"pointer", fontSize:14, fontWeight:600 },
+      cancelBtn:   { background:"#2f251b", border:"1px solid #4a3b2b", borderRadius:8, color:"#c4b595", padding:"10px 14px", cursor:"pointer", fontSize:14 },
+      deleteBtn:   { background:"none", border:"1px solid #6b3a2e", borderRadius:8, color:"#e0846c", padding:"10px 14px", cursor:"pointer", fontSize:14 },
+      weekSelect:  { width:"100%", background:"#2f251b", border:"1px solid #4a3b2b", borderRadius:8, color:"#f1e6cb", padding:"10px 12px", fontSize:14, cursor:"pointer" },
+      histNote:    { color:"#9a8a6e", fontSize:12, marginTop:6, fontStyle:"italic" },
+      settingsItem:{ background:"#221b15", borderRadius:10, padding:"10px 12px", marginBottom:6, border:"1px solid #33291f" },
+      settingsRow: { display:"flex", justifyContent:"space-between", alignItems:"center" },
+      orderBtns:   { display:"flex", flexDirection:"column", gap:1 },
+      orderBtn:    { background:"none", border:"none", color:"#a89874", cursor:"pointer", fontSize:10, padding:"1px 4px", lineHeight:1 },
+      editBtn:     { background:"none", border:"1px solid #4a3b2b", borderRadius:6, color:"#c4b595", padding:"5px 10px", cursor:"pointer", fontSize:12 },
+      editCard:    { background:"#221b15", borderRadius:10, padding:"14px 12px", marginBottom:8, border:"1px solid #fcefce33" },
+      editRow:     { display:"flex", gap:8, marginBottom:10, alignItems:"center" },
+      editInput:   { background:"#2f251b", border:"1px solid #4a3b2b", borderRadius:6, color:"#f1e6cb", padding:"8px 10px", fontSize:14, outline:"none" },
+      editSelect:  { background:"#2f251b", border:"1px solid #4a3b2b", borderRadius:6, color:"#f1e6cb", padding:"8px 10px", fontSize:14, cursor:"pointer" },
+      addBtn:      { width:"100%", background:"none", border:"1px dashed #4a3b2b", borderRadius:10, color:"#fcefce", padding:"12px", cursor:"pointer", fontSize:14, marginTop:4 },
+      toast:       { position:"fixed", top:60, left:"50%", transform:"translateX(-50%)", background:"#fcefce", color:"#2a1f14", borderRadius:20, padding:"8px 18px", fontSize:13, fontWeight:600, zIndex:100, whiteSpace:"nowrap" },
+    };
+
+    ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+  </script>
+</body>
+</html>
