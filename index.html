@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#224321" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="application-name" content="Seeds" />
+  <meta name="apple-mobile-web-app-title" content="Seeds" />
+  <title>Seeds</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.2/babel.min.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; background: #17120e; color: #f1e6cb; font-family: 'Inter', system-ui, -apple-system, sans-serif; -webkit-tap-highlight-color: transparent; overscroll-behavior: none; }
+    #root { height: 100%; }
+    button { font-family: inherit; }
+    textarea, input, select { font-family: inherit; }
+    ::-webkit-scrollbar { display: none; }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect, useRef } = React;
+
+    // ── IDEA BANK ──────────────────────────────────────────────────────────────
+    const IDEA_BANK = {
+      family: [
+        "Leve o Eros para um passeio de 30 min no parque ou à beira-mar",
+        "Prepare um café da manhã especial para a Tati, sem pressa",
+        "Tarde no sofá com o Eros: música, colo e nada de celular",
+        "Passeio no fim da tarde pelo centro de Torremolinos, com o carrinho",
+        "Sessão de fotos em família: 30 min registrando momentos simples",
+        "Cozinhem algo juntos, com o Eros no carrinho ao lado",
+        "Sentem na varanda ou num café perto de casa, sem distrações digitais",
+        "Leia em voz alta para o Eros: qualquer coisa serve, ele curte o tom",
+        "Passeio na praia no fim do dia, quando já está mais fresco",
+        "Jantar sem telas, só com música de fundo e conversa",
+      ],
+      meditate: [
+        "10 min de respiração 4-7-8 antes de pegar o celular de manhã",
+        "Body scan de 10 min antes de dormir",
+        "Yoga nidra guiado de 10 min na pausa do almoço",
+        "Meditação caminhando: 10 min pelo bairro com atenção plena",
+        "Respiração quadrada (4-4-4-4) antes de um ensaio ou sessão criativa",
+        "10 min de silêncio logo cedo, antes de começar a trabalhar",
+        "Alongamento com respiração consciente na pausa do trabalho",
+        "Meditação de gratidão: 3 coisas concretas do dia e 10 min de silêncio",
+      ],
+      exercise: [
+        "Capoeira, na segunda, quarta ou sexta",
+        "Yoga em casa nos dias de home office (de manhã ou no almoço)",
+        "Corrida curta de 20 a 30 min pelo calçadão de Torremolinos",
+        "Caminhada rápida de 30 min subindo em direção ao interior",
+        "Natação: a praia está logo ali, aproveite a baixa temporada",
+        "Mobilidade e alongamento de 20 min entre as sessões de trabalho",
+        "Treino em casa só com o peso do corpo: 3 séries de flexão, agachamento e prancha",
+        "Pedalada pelo calçadão até Málaga, se você conseguir uma bicicleta",
+      ],
+      compose: [
+        "Abra o Reaper e faça um loop de 2 min, sem pressão para terminar",
+        "Teste um plugin que você tem instalado mas nunca usou a fundo",
+        "Monte uma paleta de sons ambiente para um jogo imaginário",
+        "Pegue uma faixa parada e refine só uma parte dela, nem que seja pouca coisa",
+        "Grave uma ideia de guitarra em 3 takes e fique com a melhor",
+        "Faça sound design com 3 objetos do cotidiano (gravar e processar)",
+        "Crie uma cena sonora de 60 segundos só com sons que você já tem na biblioteca",
+        "Componha com restrições: só 3 instrumentos e 90 BPM fixo",
+        "Retome uma música antiga e mude só a percussão",
+        "Dedique 2 h a estudar a paleta sonora de um jogo que você admira",
+      ],
+      rehearse: [
+        "Ensaio (solo ou com a banda): deixar 1 música redonda do começo ao fim",
+        "Prática solo: trabalhe as partes mais difíceis do seu repertório",
+        "Grave você tocando uma música inteira e ouça com olhar crítico",
+        "Ensaio de voz: aquecimento e dinâmica em 2 músicas",
+        "Trabalhe as transições entre as músicas: o que acontece entre uma faixa e outra ao vivo",
+        "Teste uma versão diferente (andamento, energia, arranjo) de uma música existente",
+        "Sessão de improviso de 20 min, sem partitura: só groove e intuição",
+      ],
+      study: [
+        "Leia um capítulo de um livro de áudio para games ou sound design",
+        "Assista a um tutorial técnico de FMOD, Reaper ou Cubase",
+        "Leia um artigo sobre implementação de áudio no Unity",
+        "Estude um compositor de trilhas de games que você admira e analise o processo dele",
+        "Aprenda um recurso do pixi.js que você ainda não domina",
+        "Leia sobre psicoacústica aplicada, 30 a 45 min focado",
+        "Reveja a documentação do FMOD com um caso real em mente",
+        "Ouça um podcast de game audio enquanto caminha ou cozinha",
+        "Estude o portfólio de sound designers que trabalham em jogos AAA",
+        "Analise o áudio de uma fase específica de um jogo e desmonte as camadas",
+      ],
+      explore: [
+        "Almoce num restaurante de Málaga onde você nunca entrou. Sem Google Maps: entre e experimente",
+        "Suba até o Castelo de Gibralfaro, de manhã cedo, pela vista",
+        "Mercado de Atarazanas, em Málaga: passeio e petiscos locais",
+        "Explore a pé um bairro de Málaga que você ainda não conhece (El Perchel, La Trinidad)",
+        "Tapas crawl por Torremolinos: escolha 3 bares onde você nunca entrou",
+        "Vá a uma praia diferente da de sempre, como Benalmádena ou Fuengirola",
+        "Suba de carro ou de ônibus até os Montes de Málaga: trilha curta, vista enorme",
+        "Explore o Soho de Málaga: arte de rua e um café num lugar novo",
+        "Passe numa feirinha de fim de semana (mercadillo), sempre tem uma por perto",
+        "Peça um prato que você nunca comeu num restaurante local",
+        "Passe uma tarde no Museu Picasso ou no Centro Pompidou Málaga",
+        "Visite o Jardim Botânico La Concepción, em Málaga",
+        "Passeio de barco pela costa: saem barcos simples de Torremolinos",
+        "Passe um fim de semana explorando os parques naturais perto de Antequera",
+      ],
+      band: [
+        "Crie e agende um post para as redes da banda: foto, clipe ou um pensamento",
+        "Entre em contato com um organizador ou casa de shows de Málaga sobre um show",
+        "Atualize a bio e os links das redes sociais da banda",
+        "Envie uma música para 3 playlists ou blogs independentes",
+        "Grave um reel curto, nem que seja um riff de 30 segundos",
+        "Pesquise 5 festivais na Espanha com inscrição aberta e inscreva a banda em um",
+        "Responda comentários e construa comunidade nas redes: 30 min focado",
+        "Crie uma arte simples para uma música no Canva ou com IA",
+        "Escreva uma apresentação curta da banda para enviar à imprensa",
+        "Atualize o EPK (press kit) com o material mais recente",
+        "Entre em contato com outra banda de Málaga para explorar uma colaboração ou um show em conjunto",
+      ],
+      sound: [
+        "Atualize o portfólio com um projeto recente, mesmo que seja de slots",
+        "Publique um breakdown curto de sound design nas redes (LinkedIn, X)",
+        "Entre em contato com um game dev indie pelo Discord, itch.io ou LinkedIn",
+        "Dedique 2 h a criar uma demo específica para jogos de investigação ou terror",
+        "Pesquise estúdios que fazem jogos narrativos e mande uma candidatura",
+        "Crie um clipe de sound design de 60 segundos para compartilhar online",
+        "Participe de uma game jam online como sound designer",
+        "Comente o trabalho de outros sound designers e faça networking de verdade",
+        "Escreva um post sobre o seu processo de som para jogos de investigação",
+        "Atualize o LinkedIn com uma conquista ou projeto recente",
+        "Pesquise e liste 10 estúdios que fazem o tipo de jogo em que você quer trabalhar",
+      ],
+      brazil: [
+        "Ligue ou faça uma videochamada para alguém da família e coloque a conversa em dia",
+        "Mande fotos recentes do Eros para o grupo da família",
+        "Mande um áudio para um amigo do Brasil com quem você não fala há tempos",
+        "Faça uma ligação mais longa no fim de semana para um familiar próximo",
+        "Compartilhe um momento do Eros em tempo real com os avós ou tios",
+      ],
+    };
+
+    const PORTABLE = {
+      "family": [
+        "Façam uma caminhada de 30 min juntos, explorando o lugar onde estão",
+        "Tomem um café ou um lanche com calma, sem celular na mesa",
+        "Tirem 30 min para conversar sobre o que cada um mais curtiu no dia",
+        "Brinquem de algo simples (cartas, jogo de palavras) por 30 min",
+        "Escolham juntos um lugar novo para o próximo passeio"
+      ],
+      "meditate": [
+        "10 min de respiração guiada com fones de ouvido, onde der",
+        "Body scan de 10 min deitado antes de dormir",
+        "10 min de silêncio logo ao acordar, antes de olhar o celular",
+        "Meditação caminhando: 10 min com atenção no que você vê e ouve"
+      ],
+      "exercise": [
+        "Treino com o peso do corpo (flexão, agachamento, prancha), sem equipamento",
+        "Caminhada rápida de 30 min pela região",
+        "Alongamento ou yoga de 20 min no quarto",
+        "Corrida leve de 20 min pelo primeiro caminho que aparecer"
+      ],
+      "compose": [
+        "Anote ideias de melodia, letra ou estrutura num caderno",
+        "Grave um rascunho de voz ou violão no celular, só para não perder a ideia",
+        "Escreva uma letra ou um poema de 10 linhas",
+        "Escute uma música com atenção e anote 3 coisas de produção que você percebeu"
+      ],
+      "rehearse": [
+        "Cante ou toque baixinho 1 música inteira, só com o que tiver à mão",
+        "Revise letras e acordes de 2 músicas no caderno ou no celular",
+        "Faça 15 min de aquecimento de voz onde estiver",
+        "Ouça uma gravação de um ensaio e anote o que melhorar"
+      ],
+      "study": [
+        "Assista a uma aula ou tutorial no celular (áudio de jogos, sound design ou programação)",
+        "Leia um capítulo de um livro ou artigo, mesmo que no celular",
+        "Ouça um podcast da sua área durante um deslocamento",
+        "Anote no caderno 3 coisas que você aprendeu hoje"
+      ],
+      "explore": [
+        "Caminhe sem destino e procure um parque, mercado ou museu por perto",
+        "Entre num restaurante local de aparência simples e peça o prato da casa",
+        "Pergunte a alguém do lugar qual é o canto favorito dele e vá até lá",
+        "Procure um mirante, uma praia ou um café fora do roteiro turístico"
+      ],
+      "band": [
+        "Poste uma foto ou story da banda pelo celular",
+        "Responda mensagens e comentários da banda por 20 min",
+        "Anote ideias de conteúdo para as redes no caderno",
+        "Mande uma mensagem para um contato (organizador, outra banda ou casa de shows)"
+      ],
+      "sound": [
+        "Grave sons do ambiente com o celular para a sua biblioteca",
+        "Atualize o LinkedIn ou o portfólio pelo celular",
+        "Assista a um breakdown de sound design de outro profissional e anote o que aprendeu",
+        "Mande uma mensagem para um game dev ou colega da área"
+      ],
+      "brazil": [
+        "Faça uma videochamada para alguém da família, de onde estiver",
+        "Mande um áudio ou fotos do dia para alguém do Brasil",
+        "Ligue para um amigo com quem você não fala há tempos"
+      ]
+    };
+
+    const PILLARS_DEFAULT = [
+      { id: "family",   name: "Tempo em Família",                type: "daily",  goal: 5, icon: "🏠" },
+      { id: "meditate", name: "Meditar",                    type: "daily",  goal: 5, icon: "🧘" },
+      { id: "exercise", name: "Exercício",                    type: "daily",  goal: 3, icon: "💪" },
+      { id: "compose",  name: "Compor / Produzir",           type: "weekly",          icon: "🎵" },
+      { id: "rehearse", name: "Ensaiar",                    type: "weekly",          icon: "🎸" },
+      { id: "study",    name: "Ler / Estudar",                type: "weekly",          icon: "📖" },
+      { id: "explore",  name: "Explorar Algo Novo",       type: "weekly",          icon: "🌍" },
+      { id: "band",     name: "Carreira (Banda)",         type: "weekly",          icon: "🎤" },
+      { id: "sound",    name: "Carreira (Sound Design)", type: "weekly",          icon: "🔊" },
+      { id: "brazil",   name: "Contato com o Brasil",              type: "weekly",          icon: "🇧🇷" },
+    ];
+
+    const TWO_STATE = ["rehearse", "brazil"];   // only "não feito" / "feito"
+    const C   = { none: "#6b5640", started: "#d9824a", partial: "#e3b447", done: "#6fb86f", over: "#c9f064", leisure: "#d9c7a0" };
+    const INK = "#2a1f14";   // dark brown text on filled colours
+    const EMO = "grayscale(1) sepia(1) saturate(.6) brightness(1.1)";   // tints emoji to the cream palette
+    const OLD_NAMES = { family:"Family Time", meditate:"Meditate", exercise:"Exercise", compose:"Compose / Produce", rehearse:"Rehearse", study:"Read / Study", explore:"Explore Something New", band:"Build Career (Band)", sound:"Build Career (Sound Design)", brazil:"Contact Brazil" };
+    const pausesInLeisure = p => p.pause !== undefined ? p.pause : !["family", "explore"].includes(p.id);
+    const pillarStats = (p, d, lz) => {   // lz = 7 booleans: which days of the week are Lazer
+      const lei = lz.filter(Boolean).length, home = 7 - lei, paused = pausesInLeisure(p) && lei > 0;
+      if (Array.isArray(d.days)) {
+        const g = p.goal || 7;
+        const n = d.days.filter((v, i) => v && !(paused && lz[i])).length;
+        const bonus = paused ? d.days.filter((v, i) => v && lz[i]).length : 0;
+        const goal = paused ? (home === 0 ? 0 : Math.max(1, Math.round(g * home / 7))) : g;
+        return { daily: true, n, bonus, goal, ratio: goal ? Math.min(1, n / goal) : null };
+      }
+      const off = paused && lei >= 4 && d.status === "none";
+      return { daily: false, off, ratio: off ? null : ({ none: 0, partial: .5, done: 1 }[d.status] ?? 0) };
+    };
+    const accentOf = (d, st) => st.daily
+      ? (st.goal === 0 ? C.leisure : st.n > st.goal ? C.over : st.n >= st.goal ? C.done : st.n >= st.goal / 2 ? C.partial : st.n > 0 ? C.started : C.none)
+      : st.off ? C.leisure : (C[d.status] || C.none);
+    const avg = a => { const r = a.filter(x => x != null); return r.length ? r.reduce((x, y) => x + y, 0) / r.length : null; };
+    const barColor = v => v >= .9 ? C.done : v >= .6 ? C.partial : v >= .3 ? C.started : C.none;
+    const Dot = ({ status }) => (
+      <span style={{ display:"inline-block", width:14, height:14, borderRadius:"50%", boxSizing:"border-box", background: status==="none" ? "transparent" : C[status], border: status==="none" ? "2px solid #a89874" : "none" }} />
+    );
+    const buildSummary = (pillars, weeks, leisure, since) => {
+      const keys = Object.keys(weeks).sort().filter(k => !since || k >= since);
+      const head = "Resumo do meu app Seeds (" + (since ? "desde " + shortDate(since) : "histórico completo") + ", " + keys.length + (keys.length === 1 ? " semana" : " semanas") + "). Nas semanas com modo Lazer, as metas são proporcionais aos dias normais. Com base no que fiz, sugira ideias novas e diferentes para cada pilar na próxima semana, sem repetir o que já fiz.\n";
+      return head + keys.map(k => {
+        const lz = leisureDays(k, leisure), lzNames = DAY_LABELS.filter((_, i) => lz[i]);
+        const lines = pillars.map(p => {
+          const d = weeks[k][p.id]; if (!d) return null;
+          const st = pillarStats(p, d, lz), note = d.note ? " — " + d.note.replace(/\s*\n\s*/g, " / ") : "";
+          if (st.daily) {
+            const on = DAY_LABELS.filter((_, i) => d.days[i]);
+            return "- " + p.name + ": " + (st.goal ? st.n + "/" + st.goal + " dias" : "semana de Lazer, " + on.length + " dias marcados") + (st.bonus ? " (+" + st.bonus + " no Lazer)" : "") + (on.length ? " [" + on.join(", ") + "]" : "") + note;
+          }
+          return "- " + p.name + ": " + (st.off ? "Pausado (Lazer)" : STATUS_LABELS[d.status] || "Não feito") + note;
+        });
+        return "\n" + weekLabel(k) + (lzNames.length ? " — modo Lazer em " + lzNames.join(", ") : "") + "\n" + lines.filter(Boolean).join("\n");
+      }).join("\n");
+    };
+    const copyText = async t => {
+      try { await navigator.clipboard.writeText(t); return true; }
+      catch { try { const a = document.createElement("textarea"); a.value = t; a.style.cssText = "position:fixed;opacity:0"; document.body.appendChild(a); a.select(); const ok = document.execCommand("copy"); a.remove(); return ok; } catch { return false; } }
+    };
+    const useLongPress = (cb, ms = 550) => {   // hold a pillar name to edit it
+      const t = useRef(null);
+      const stop = () => { clearTimeout(t.current); t.current = null; };
+      useEffect(() => stop, []);
+      return { onPointerDown: () => { stop(); t.current = setTimeout(() => { t.current = null; if (navigator.vibrate) navigator.vibrate(15); cb(); }, ms); },
+               onPointerUp: stop, onPointerLeave: stop, onPointerCancel: stop, onContextMenu: e => e.preventDefault() };
+    };
+    const normalizeStatuses = w => {   // "started" (brief 4-step trial) -> "partial"
+      Object.values(w).forEach(wk => Object.values(wk).forEach(d => { if (d && d.status === "started") d.status = "partial"; }));
+      return w;
+    };
+    const migrateWeekKeys = w => {          // old keys were UTC-shifted (a Sunday in Spain) -> real Monday
+      const out = {};
+      Object.keys(w).forEach(k => {
+        const d = new Date(k + "T00:00:00Z");
+        if (d.getUTCDay() === 0) d.setUTCDate(d.getUTCDate() + 1);
+        out[d.toISOString().slice(0, 10)] = w[k];
+      });
+      return out;
+    };
+    const STATUS_LABELS = { none: "Não feito", partial: "Em progresso", done: "Feito" };
+    const DAY_LABELS    = ["Seg","Ter","Qua","Qui","Sex","Sáb","Dom"];
+
+    const fmtDate = d => [d.getFullYear(), String(d.getMonth()+1).padStart(2,"0"), String(d.getDate()).padStart(2,"0")].join("-");
+    const addDays = (k, n) => { const d = new Date(k + "T12:00:00"); d.setDate(d.getDate() + n); return fmtDate(d); };
+    const leisureDays = (wk, L) => Array.from({ length: 7 }, (_, i) => { const x = addDays(wk, i); return L.some(p => p.start <= x && x <= (p.end || fmtDate(new Date()))); });
+    const getWeekKey = (d = new Date()) => {
+      const x = new Date(d); x.setHours(0,0,0,0);
+      x.setDate(x.getDate() - (x.getDay() === 0 ? 6 : x.getDay() - 1));
+      return fmtDate(x);
+    };
+    const getDayIndex = (d = new Date()) => { const n = d.getDay(); return n === 0 ? 6 : n - 1; };
+    const shortDate = k => new Date(k + "T12:00:00").toLocaleDateString("pt-BR", { day:"numeric", month:"short" }).replace(" de ", " ").replace(".", "");
+    const weekLabel = k => "Semana de " + shortDate(k);
+
+    const shufflePick = (arr, n) => {
+      const a = [...arr];
+      for (let i = a.length-1; i>0; i--) { const j = Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; }
+      return a.slice(0,n);
+    };
+
+    const getIdeas = (id, portable) => shufflePick((portable && PORTABLE[id]) || IDEA_BANK[id] || [], 5);
+
+    const initWeek = (pillars) => {
+      const d = {};
+      pillars.forEach(p => {
+        d[p.id] = p.type === "daily"
+          ? { days: Array(7).fill(false), note: "" }
+          : { status: "none", note: "" };
+      });
+      return d;
+    };
+
+    const LS_KEY = "lifepillars_v3";
+    const load = () => { try { const r = localStorage.getItem(LS_KEY); return r ? JSON.parse(r) : null; } catch { return null; } };
+    const save = (s) => { try { localStorage.setItem(LS_KEY, JSON.stringify(s)); } catch {} };
+
+    // ── APP ───────────────────────────────────────────────────────────────────
+    function App() {
+      const [pillars,      setPillars]      = useState(PILLARS_DEFAULT);
+      const [weeks,        setWeeks]        = useState({});
+      const [today, setToday] = useState(() => new Date());
+      const [leisure, setLeisure] = useState([]);
+      const [exportedAt, setExportedAt] = useState(null);
+      const currentWeek = getWeekKey(today);
+      const [tab,          setTab]          = useState("home");
+      const [ideasTarget,  setIdeasTarget]  = useState(null);
+      const [noteTarget,   setNoteTarget]   = useState(null);
+      const [toast,        setToast]        = useState(null);
+      const [editTarget, setEditTarget] = useState(null);
+
+      useEffect(() => {
+        const saved = load();
+        if (saved) {
+          if (saved.pillars) setPillars(saved.pillars.map(p => OLD_NAMES[p.id] === p.name ? { ...p, name: PILLARS_DEFAULT.find(d => d.id === p.id).name } : p));
+          if (saved.weeks)   setWeeks(normalizeStatuses(migrateWeekKeys(saved.weeks)));
+          if (saved.leisure) setLeisure(saved.leisure);
+          if (saved.exportedAt) setExportedAt(saved.exportedAt);
+        }
+      }, []);
+
+      useEffect(() => {   // installed app stays alive in the background: refresh the date when it comes back
+        const f = () => { if (!document.hidden) setToday(new Date()); };
+        document.addEventListener("visibilitychange", f);
+        return () => document.removeEventListener("visibilitychange", f);
+      }, []);
+
+      useEffect(() => { save({ pillars, weeks, leisure, exportedAt }); }, [pillars, weeks, leisure, exportedAt]);
+
+      useEffect(() => {
+        setWeeks(w => {
+          const cur = w[currentWeek] || {};
+          const next = { ...cur };
+          let changed = !w[currentWeek];
+          pillars.forEach(p => {
+            const d = cur[p.id];
+            const ok = d && (p.type === "daily" ? Array.isArray(d.days) : typeof d.status === "string");
+            if (!ok) { next[p.id] = { ...initWeek([p])[p.id], note: d?.note || "" }; changed = true; }
+          });
+          return changed ? { ...w, [currentWeek]: next } : w;
+        });
+      }, [currentWeek, pillars]);
+
+      const showToast = (msg) => { setToast(msg); setTimeout(() => setToast(null), 2200); };
+      const weekData  = weeks[currentWeek] || {};
+      const todayIdx  = getDayIndex(today);
+      const lz = leisureDays(currentWeek, leisure), cur = leisure.find(p => !p.end);
+      const startLeisure = () => setLeisure(l => [...l, { start: fmtDate(today), end: null }]);
+      const endLeisure = () => setLeisure(l => l.flatMap(p => { if (p.end) return [p]; const end = addDays(fmtDate(today), -1); return end < p.start ? [] : [{ ...p, end }]; }));
+      const moveStart = v => v && setLeisure(l => l.map(p => p === cur ? { ...p, start: v } : p));
+      const doExport = async all => {
+        const since = all || !exportedAt ? null : getWeekKey(new Date(exportedAt + "T12:00:00"));
+        const n = Object.keys(weeks).filter(k => !since || k >= since).length;
+        const ok = await copyText(buildSummary(pillars, weeks, leisure, since));
+        showToast(ok ? "Resumo copiado (" + n + (n === 1 ? " semana)" : " semanas)") : "Não consegui copiar");
+        if (ok && !all) setExportedAt(fmtDate(new Date()));
+      };
+      const savePillar = f => { setPillars(ps => editTarget === "new" ? [...ps, { id: "p_" + Date.now(), ...f }] : ps.map(p => p.id === editTarget.id ? { ...p, ...f } : p)); showToast(editTarget === "new" ? "Pilar adicionado" : "Pilar atualizado"); setEditTarget(null); };
+      const deletePillar = id => { setPillars(ps => ps.filter(p => p.id !== id)); setEditTarget(null); showToast("Pilar removido"); };
+      const movePillar = (id, d) => setPillars(ps => { const i = ps.findIndex(p => p.id === id), j = i + d; if (j < 0 || j >= ps.length) return ps; const a = [...ps]; [a[i], a[j]] = [a[j], a[i]]; return a; });
+
+      const toggleDay = (pid, di) => setWeeks(w => {
+        const wk = { ...w[currentWeek] };
+        const p  = { ...wk[pid], days: [...wk[pid].days] };
+        p.days[di] = !p.days[di];
+        wk[pid] = p;
+        return { ...w, [currentWeek]: wk };
+      });
+
+      const cycleStatus = (pid) => setWeeks(w => {
+        const wk = { ...w[currentWeek] };
+        const p  = { ...wk[pid] };
+        p.status = TWO_STATE.includes(pid) ? (p.status === "done" ? "none" : "done")
+          : { none: "partial", partial: "done", done: "none" }[p.status] || "none";
+        wk[pid] = p;
+        return { ...w, [currentWeek]: wk };
+      });
+
+      const saveNote = (pid, text) => {
+        setWeeks(w => {
+          const wk = { ...w[currentWeek] };
+          wk[pid] = { ...wk[pid], note: text };
+          return { ...w, [currentWeek]: wk };
+        });
+        setNoteTarget(null);
+        showToast("Nota salva");
+      };
+
+      return (
+        <div style={S.app}>
+          {toast && <div style={S.toast}>{toast}</div>}
+
+          <div style={{...S.header, ...(cur ? S.headerLz : {})}}>
+            <span style={S.headerTitle}>Seeds</span>
+            <span style={{...S.headerWeek, ...(cur ? {color:"#f1e6cb"} : {})}}>{weekLabel(currentWeek)}{cur ? "  ·  ☼ Lazer" : ""}</span>
+          </div>
+
+          <div style={S.content}>
+            {tab === "home" && cur && (
+              <div style={S.lzBanner}>
+                <span>☼ Lazer desde <input type="date" value={cur.start} max={fmtDate(today)} onChange={e => moveStart(e.target.value)} style={S.lzDate} /></span>
+                <button style={S.lzBtn} onClick={endLeisure}>Voltei</button>
+              </div>
+            )}
+            {tab === "home" && (
+              <HomeTab pillars={pillars} weekData={weekData} todayIdx={todayIdx} lz={lz} lazerOn={!!cur} onEdit={setEditTarget} onAdd={() => setEditTarget("new")} onLazer={startLeisure}
+                onToggleDay={toggleDay} onCycleStatus={cycleStatus}
+                onIdeas={setIdeasTarget} onNote={setNoteTarget} />
+            )}
+            {tab === "history" && (
+              <HistoryTab pillars={pillars} weeks={weeks} leisure={leisure} exportedAt={exportedAt} onExport={doExport} />
+            )}
+          </div>
+
+          <nav style={S.nav}>
+            {[
+              { id:"home",     label:"Hoje",      icon:"◉" },
+              { id:"history",  label:"Histórico", icon:"◷" },
+              
+            ].map(t => (
+              <button key={t.id} style={{...S.navBtn, ...(tab===t.id ? S.navActive : {})}} onClick={() => setTab(t.id)}>
+                <span style={S.navIcon}>{t.icon}</span>
+                <span style={S.navLabel}>{t.label}</span>
+              </button>
+            ))}
+          </nav>
+
+          {editTarget && <PillarModal key={editTarget === "new" ? "new" : editTarget.id} pillar={editTarget === "new" ? null : editTarget} onSave={savePillar} onDelete={deletePillar} onMove={movePillar} onClose={() => setEditTarget(null)} />}
+          {ideasTarget && <IdeasModal pillar={ideasTarget} portable={!!cur} onClose={() => setIdeasTarget(null)} />}
+          {noteTarget  && (
+            <NoteModal
+              pillar={pillars.find(p => p.id === noteTarget)}
+              current={weekData[noteTarget]?.note || ""}
+              onSave={t => saveNote(noteTarget, t)}
+              onClose={() => setNoteTarget(null)} />
+          )}
+        </div>
+      );
+    }
+
+    // ── HOME ──────────────────────────────────────────────────────────────────
+    function HomeTab({ pillars, weekData, todayIdx, lz, lazerOn, onToggleDay, onCycleStatus, onIdeas, onNote, onEdit, onAdd, onLazer }) {
+      return (
+        <div style={{ paddingBottom: 8 }}>
+          {pillars.map(p => {
+            const data = weekData[p.id];
+            if (!data || (p.type === "daily") !== Array.isArray(data.days)) return null;
+            return <PillarCard key={p.id} pillar={p} data={data} todayIdx={todayIdx} lz={lz}
+              onToggleDay={onToggleDay} onCycleStatus={onCycleStatus} onIdeas={onIdeas} onNote={onNote} onEdit={onEdit} />;
+          })}
+          <div style={S.homeFoot}>
+            <button style={S.plusBtn} onClick={onAdd} aria-label="Novo pilar">+</button>
+            {!lazerOn && <button style={S.lzLink} onClick={onLazer}>☼ Modo Lazer</button>}
+          </div>
+          <p style={S.hint}>Segure o nome de um pilar para editar</p>
+        </div>
+      );
+    }
+
+    function DayRow({ days, accent, lz, paused, todayIdx, onToggle }) {
+      return (
+        <div style={S.daysRow}>
+          {DAY_LABELS.map((label, i) => {
+            const on = days[i], sand = paused && lz[i] && true;
+            const style = { ...S.dayBtn, ...(i === todayIdx ? S.dayToday : {}),
+              ...(sand ? { borderStyle:"dashed", borderColor:C.leisure, background:"#3a2f20" } : {}),
+              ...(on ? { background: sand ? C.leisure : accent, borderColor: sand ? C.leisure : accent, borderStyle:"solid" } : {}),
+              };
+            const ink = on ? { color: INK, fontWeight: 700 } : {};
+            const kids = [
+              <span key="l" style={{ ...S.dayLabel, ...(lz[i] && !on ? { color: C.leisure } : {}), ...ink }}>{label}</span>,
+              <span key="c" style={{ ...S.dayCheck, ...ink }}>{on ? "✓" : "·"}</span>,
+            ];
+            return <button key={i} style={style} onClick={() => onToggle(i)}>{kids}</button>;
+          })}
+        </div>
+      );
+    }
+
+    function PillarCard({ pillar, data, todayIdx, lz, onToggleDay, onCycleStatus, onIdeas, onNote, onEdit }) {
+      const press = useLongPress(() => onEdit(pillar));
+      const st = pillarStats(pillar, data, lz), accent = accentOf(data, st);
+      const met = st.daily && st.goal > 0 && st.n >= st.goal, over = met && st.n > st.goal;
+      return (
+        <div style={{...S.card, borderLeftColor: accent}}>
+          <div style={S.cardHead}>
+            <div style={{...S.cardLeft, ...S.noSelect}} {...press}>
+              <span style={S.cardIcon}>{pillar.icon}</span>
+              <span style={S.cardName}>{pillar.name}</span>
+            </div>
+            <div style={{display:"flex", gap:4}}>
+              <button style={S.iconBtn} onClick={() => onNote(pillar.id)}>{data.note ? <span style={S.emo}>📝</span> : "✎"}</button>
+              <button style={S.iconBtn} onClick={() => onIdeas(pillar)}><span style={S.emo}>💡</span></button>
+            </div>
+          </div>
+          {st.daily ? (
+            <>
+              <DayRow days={data.days} accent={accent} lz={lz} paused={pausesInLeisure(pillar)} todayIdx={todayIdx} onToggle={i => onToggleDay(pillar.id, i)} />
+              <div style={S.progressLine}>
+                <span style={{color: st.n > 0 || st.goal === 0 ? accent : "#9a8a6e", fontWeight: met ? 700 : 400}}>
+                  {st.goal ? st.n + "/" + st.goal : "Semana de Lazer"}
+                  {st.bonus ? "  ·  +" + st.bonus + " no Lazer" : ""}
+                  {met && !over && "  ✓ meta atingida"}
+                  {over && "  ✦ meta superada"}
+                </span>
+              </div>
+            </>
+          ) : (
+            <button style={S.statusBtn} onClick={() => onCycleStatus(pillar.id)}>
+              <Dot status={st.off ? "leisure" : data.status} />
+              <span style={{...S.statusLabel, ...(data.status !== "none" || st.off ? {color:accent, fontWeight:600} : {})}}>{st.off ? "Pausa no Lazer" : STATUS_LABELS[data.status]}</span>
+            </button>
+          )}
+        </div>
+      );
+    }
+
+    // ── IDEAS MODAL ───────────────────────────────────────────────────────────
+    function IdeasModal({ pillar, portable, onClose }) {
+      const [lazer, setLazer] = useState(portable);
+      const [ideas, setIdeas] = useState(() => getIdeas(pillar.id, portable));
+      const flip = () => { setLazer(!lazer); setIdeas(getIdeas(pillar.id, !lazer)); };
+      return (
+        <div style={S.overlay} onClick={onClose}>
+          <div style={S.modal} onClick={e => e.stopPropagation()}>
+            <div style={S.modalHead}>
+              <span style={S.modalTitle}><span style={S.cardIcon}>{pillar.icon}</span> {pillar.name}</span>
+              <button style={S.closeBtn} onClick={onClose}>✕</button>
+            </div>
+            <p style={S.modalSub}>{lazer ? "Ideias leves para o Lazer, onde você estiver" : "Ideias para esta semana"}</p>
+            <div style={{display:"flex", flexDirection:"column", gap:8, marginBottom:14}}>
+              {ideas.length === 0
+                ? <p style={{color:"#9a8a6e", fontSize:14}}>Sem ideias para este pilar ainda.</p>
+                : ideas.map((idea, i) => (
+                  <div key={i} style={S.ideaItem}><span style={S.ideaArrow}>→</span><span style={S.ideaText}>{idea}</span></div>
+                ))}
+            </div>
+            <div style={{display:"flex", gap:8}}>
+              <button style={{...S.refreshBtn, flex:1}} onClick={() => setIdeas(getIdeas(pillar.id, lazer))}>↻ Outras ideias</button>
+              <button style={{...S.refreshBtn, flex:1, color:C.leisure}} onClick={flip}>{lazer ? "Ideias de casa" : "Ideias de Lazer"}</button>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    // ── NOTE MODAL ────────────────────────────────────────────────────────────
+    function PillarModal({ pillar, onSave, onDelete, onMove, onClose }) {
+      const [f, setF] = useState(() => ({ name: pillar?.name || "", icon: pillar?.icon || "", type: pillar?.type || "weekly", goal: pillar?.goal || 5, pause: pausesInLeisure(pillar || { id: "new" }) }));
+      const [sure, setSure] = useState(false);
+      const up = patch => setF(x => ({ ...x, ...patch }));
+      const submit = () => f.name.trim() && onSave({ name: f.name.trim(), icon: f.icon || "⭐", type: f.type, goal: f.type === "daily" ? f.goal : undefined, pause: f.pause });
+      const choice = (opts, val, set) => <div style={S.segRow}>{opts.map(([v, l]) => <button key={String(v)} style={{...S.seg, ...(val === v ? S.segOn : {})}} onClick={() => set(v)}>{l}</button>)}</div>;
+      return (
+        <div style={S.overlay} onClick={onClose}>
+          <div style={S.modal} onClick={e => e.stopPropagation()}>
+            <div style={S.modalHead}><span style={S.modalTitle}>{pillar ? "Editar pilar" : "Novo pilar"}</span><button style={S.closeBtn} onClick={onClose}>✕</button></div>
+            <div style={{...S.editRow, marginTop:12}}>
+              <input style={{...S.editInput, width:46}} value={f.icon} onChange={e => up({ icon: e.target.value })} placeholder="🎵" />
+              <input style={{...S.editInput, flex:1}} value={f.name} onChange={e => up({ name: e.target.value })} placeholder="Nome do pilar" autoFocus={!pillar} />
+            </div>
+            {choice([["daily", "Todo dia"], ["weekly", "Na semana"]], f.type, v => up({ type: v }))}
+            {f.type === "daily" && (
+              <div style={S.editRow}>
+                <span style={S.mutedTxt}>Meta</span>
+                <input type="number" min={1} max={7} style={{...S.editInput, width:52}} value={f.goal} onChange={e => up({ goal: Math.min(7, Math.max(1, Number(e.target.value) || 1)) })} />
+                <span style={S.mutedTxt}>dias por semana</span>
+              </div>
+            )}
+            <p style={S.sect}>No modo Lazer</p>
+            {choice([[true, "Pausa (meta proporcional)"], [false, "Vale (meta normal)"]], f.pause, v => up({ pause: v }))}
+            <div style={S.editRow}>
+              <button style={S.saveBtn} onClick={submit}>Salvar</button>
+              {pillar && <>
+                <button style={S.cancelBtn} onClick={() => onMove(pillar.id, -1)}>▲</button>
+                <button style={S.cancelBtn} onClick={() => onMove(pillar.id, 1)}>▼</button>
+                <button style={S.deleteBtn} onClick={() => sure ? onDelete(pillar.id) : setSure(true)}>{sure ? "Confirmar" : "Remover"}</button>
+              </>}
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    function NoteModal({ pillar, current, onSave, onClose }) {
+      const [text, setText] = useState(current);
+      return (
+        <div style={S.overlay} onClick={onClose}>
+          <div style={S.modal} onClick={e => e.stopPropagation()}>
+            <div style={S.modalHead}>
+              <span style={S.modalTitle}><span style={S.cardIcon}>{pillar?.icon}</span> {pillar?.name}</span>
+              <button style={S.closeBtn} onClick={onClose}>✕</button>
+            </div>
+            <p style={S.modalSub}>O que fiz esta semana</p>
+            <textarea style={S.noteInput} value={text} onChange={e => setText(e.target.value)}
+              placeholder="O que fiz neste pilar esta semana…" rows={6} autoFocus />
+            <button style={S.saveBtn} onClick={() => onSave(text)}>Salvar</button>
+          </div>
+        </div>
+      );
+    }
+
+    // ── HISTORY ───────────────────────────────────────────────────────────────
+    function HistoryTab({ pillars, weeks, leisure, exportedAt, onExport }) {
+      const [sel, setSel] = useState(null), [view, setView] = useState("chrono");
+      const ref = useRef(null);
+      const keys = Object.keys(weeks).sort(), rev = keys.slice().reverse();
+      const week = sel && weeks[sel] ? sel : keys[keys.length - 1];
+      const lzOf = k => leisureDays(k, leisure);
+      const stat = (k, p) => weeks[k][p.id] ? pillarStats(p, weeks[k][p.id], lzOf(k)) : null;
+      const bars = keys.map(k => ({ k, v: avg(pillars.map(p => stat(k, p)?.ratio ?? null)), lei: lzOf(k).some(Boolean) }));
+      const W = Math.max(320, bars.length * 36 + 40), base = 118;
+      useEffect(() => { if (ref.current) ref.current.scrollLeft = 99999; }, [bars.length]);
+      const groups = view === "chrono"
+        ? rev.map(k => ({ title: weekLabel(k), items: pillars.filter(p => weeks[k][p.id]?.note).map(p => ({ ico: p.icon, head: p.name, note: weeks[k][p.id].note })) }))
+        : pillars.map(p => ({ ico: p.icon, title: p.name, items: rev.filter(k => weeks[k][p.id]?.note).map(k => ({ head: weekLabel(k), note: weeks[k][p.id].note })) }));
+      const shown = groups.filter(g => g.items.length);
+      if (!keys.length) return <p style={{color:"#9a8a6e", textAlign:"center", marginTop:40}}>Ainda sem histórico.</p>;
+      return (
+        <div>
+          <div style={{display:"flex", gap:8, marginBottom:4}}>
+            <button style={{...S.refreshBtn, flex:2}} onClick={() => onExport(false)}>Copiar novidades</button>
+            <button style={{...S.cancelBtn, flex:1}} onClick={() => onExport(true)}>Copiar tudo</button>
+          </div>
+          <p style={{...S.histNote, marginTop:0, marginBottom:6}}>{exportedAt ? "Última cópia: " + shortDate(exportedAt) : "Copie o resumo para me enviar e receber novas ideias."}</p>
+          <p style={S.sect}>Metas cumpridas por semana</p>
+          <div ref={ref} style={{overflowX:"auto"}}>
+            <svg width={W} height={150} style={{display:"block"}}>
+              {[0, .5, 1].map(g => <g key={g}><line x1="28" x2={W} y1={base - g*100} y2={base - g*100} stroke="#33291f" /><text x="0" y={base - g*100 + 3} fill="#9a8a6e" fontSize="9">{g*100}%</text></g>)}
+              {bars.map((b, i) => { const x = 36 + i*36, h = Math.max((b.v || 0) * 100, 2); return (
+                <g key={b.k} onClick={() => setSel(b.k)} style={{cursor:"pointer"}}>
+                  <rect x={x-5} y="0" width="34" height="150" fill="transparent" />
+                  <rect x={x} y={base - h} width="24" height={h} rx="3" fill={b.v == null ? C.leisure : barColor(b.v)} stroke={b.k === week ? "#fcefce" : "none"} strokeWidth="2" />
+                  <text x={x+12} y={base - h - 4} fill="#f1e6cb" fontSize="9" textAnchor="middle">{b.v == null ? "–" : Math.round(b.v * 100)}</text>
+                  <text x={x+12} y={base + 13} fill={b.k === week ? "#fcefce" : "#9a8a6e"} fontSize="8" textAnchor="middle">{shortDate(b.k)}</text>
+                  {b.lei && <text x={x+12} y={base + 26} fill={C.leisure} fontSize="10" textAnchor="middle">☼</text>}
+                </g>); })}
+            </svg>
+          </div>
+          <p style={{...S.histNote, marginTop:0}}>Toque numa semana para ver os detalhes · ☼ = semana com modo Lazer</p>
+          <p style={S.sect}>{weekLabel(week)}</p>
+          {pillars.map(p => {
+            const st = stat(week, p); if (!st) return null;
+            const d = weeks[week][p.id], accent = accentOf(d, st);
+            return (
+              <div key={p.id} style={{...S.card, borderLeftColor:accent, padding:"9px 12px", marginBottom:6}}>
+                <div style={{display:"flex", justifyContent:"space-between", alignItems:"center"}}>
+                  <div style={S.cardLeft}><span style={S.cardIcon}>{p.icon}</span><span style={{fontSize:13}}>{p.name}</span></div>
+                  {st.daily
+                    ? <span style={{color: st.n > 0 ? accent : "#9a8a6e", fontSize:13}}>{st.goal ? st.n + "/" + st.goal : "Lazer"}{st.bonus ? " +" + st.bonus : ""}</span>
+                    : <Dot status={st.off ? "leisure" : d.status} />}
+                </div>
+              </div>
+            );
+          })}
+          <p style={S.sect}>Registro do que fiz</p>
+          <div style={S.segRow}>
+            {[["chrono", "Cronológico"], ["pillar", "Por pilar"]].map(([id, label]) => <button key={id} style={{...S.seg, ...(view === id ? S.segOn : {})}} onClick={() => setView(id)}>{label}</button>)}
+          </div>
+          {shown.length === 0 && <p style={{color:"#9a8a6e", fontSize:13}}>Ainda sem registros. Use o ✎ nos cartões para anotar o que você fez.</p>}
+          {shown.map(g => (
+            <div key={g.title} style={S.card}>
+              <div style={S.cardName}>{g.ico && <span style={S.cardIcon}>{g.ico}</span>} {g.title}</div>
+              {g.items.map((it, i) => <div key={i} style={S.logItem}><div style={S.logHead}>{it.ico && <span style={S.cardIcon}>{it.ico}</span>} {it.head}</div>{it.note}</div>)}
+            </div>
+          ))}
+        </div>
+      );
+    }
+
+
+
+    // ── SETTINGS ──────────────────────────────────────────────────────────────
+
+
+    // ── STYLES ────────────────────────────────────────────────────────────────
+    const S = {
+      app:         { background:"#17120e", minHeight:"100vh", color:"#f1e6cb", maxWidth:480, margin:"0 auto", display:"flex", flexDirection:"column" },
+      header:      { padding:"16px 16px 10px", borderBottom:"1px solid #33291f", display:"flex", justifyContent:"space-between", alignItems:"center", position:"sticky", top:0, background:"#224321", zIndex:10 },
+      headerTitle: { fontSize:18, fontWeight:700, letterSpacing:"-0.5px" },
+      headerWeek:  { fontSize:11, color:"#a89874" },
+      content:     { flex:1, overflowY:"auto", padding:"8px 12px 90px" },
+      nav:         { position:"fixed", bottom:0, left:"50%", transform:"translateX(-50%)", width:"100%", maxWidth:480, display:"flex", background:"#224321", borderTop:"1px solid #33291f", zIndex:20 },
+      navBtn:      { flex:1, background:"none", border:"none", color:"#a89874", padding:"10px 4px", cursor:"pointer", display:"flex", flexDirection:"column", alignItems:"center", gap:2 },
+      navActive:   { color:"#fcefce" },
+      navIcon:     { fontSize:18 },
+      navLabel:    { fontSize:10 },
+      card:        { background:"#221b15", borderRadius:10, padding:"12px 14px", marginBottom:8, borderLeftWidth:3, borderLeftStyle:"solid", borderLeftColor:"#6b5640", transition:"border-color 0.25s" },
+      cardHead:    { display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:10 },
+      cardLeft:    { display:"flex", alignItems:"center", gap:8 },
+      cardIcon:    { fontSize:16, filter:EMO },
+      emo:         { filter:EMO },
+      noSelect:    { userSelect:"none", WebkitUserSelect:"none", WebkitTouchCallout:"none", cursor:"pointer" },
+      homeFoot:    { display:"flex", justifyContent:"space-between", alignItems:"center", margin:"10px 4px 2px" },
+      plusBtn:     { width:40, height:40, borderRadius:"50%", background:"none", border:"1px solid #4a3b2b", color:"#fcefce", fontSize:22, lineHeight:1, cursor:"pointer" },
+      lzLink:      { background:"none", border:"none", color:"#9a8a6e", fontSize:12, cursor:"pointer", padding:"8px 4px" },
+      hint:        { textAlign:"center", color:"#7d6e58", fontSize:11, margin:"4px 0 0" },
+      mutedTxt:    { color:"#9a8a6e", fontSize:13 },
+      headerLz:    { background:"#6b5640" },
+      lzBanner:    { display:"flex", justifyContent:"space-between", alignItems:"center", background:"#2f251b", borderRadius:8, padding:"5px 8px 5px 10px", marginBottom:8, color:"#d9c7a0", fontSize:12 },
+      lzDate:      { background:"#3a2f20", border:"1px solid #4a3b2b", borderRadius:6, color:"#f1e6cb", padding:"2px 4px", fontSize:12 },
+      lzBtn:       { background:"#d9c7a0", border:"none", borderRadius:6, color:"#2a1f14", padding:"6px 12px", cursor:"pointer", fontSize:12, fontWeight:600 },
+      logItem:     { borderTop:"1px solid #33291f", padding:"8px 0 2px", marginTop:8, fontSize:14, lineHeight:1.45, whiteSpace:"pre-wrap" },
+      logHead:     { fontSize:12, color:"#9a8a6e", marginBottom:2 },
+      segRow:      { display:"flex", gap:6, marginBottom:12 },
+      seg:         { flex:1, background:"#2f251b", border:"1px solid #4a3b2b", borderRadius:8, color:"#c4b595", padding:"8px", cursor:"pointer", fontSize:13 },
+      segOn:       { background:"#fcefce", color:"#2a1f14", border:"1px solid #fcefce", fontWeight:600 },
+      sect:        { fontSize:13, fontWeight:600, color:"#c4b595", margin:"14px 2px 8px" },
+      cardName:    { fontSize:14, fontWeight:600 },
+      iconBtn:     { background:"none", border:"none", color:"#a89874", cursor:"pointer", fontSize:15, padding:"2px 4px" },
+      daysRow:     { display:"flex", gap:4, justifyContent:"space-between" },
+      dayBtn:      { flex:1, background:"#2f251b", borderWidth:1, borderStyle:"solid", borderColor:"#4a3b2b", borderRadius:6, padding:"6px 2px", cursor:"pointer", display:"flex", flexDirection:"column", alignItems:"center", gap:2 },
+      dayToday:    { borderColor:"#e6d7b0", boxShadow:"0 0 0 1px #e6d7b0" },
+      dayLabel:    { fontSize:9, color:"#9a8a6e" },
+      dayCheck:    { fontSize:12, color:"#f1e6cb" },
+      progressLine:{ marginTop:6, fontSize:12 },
+      statusBtn:   { background:"#2f251b", border:"1px solid #4a3b2b", borderRadius:8, padding:"8px 14px", cursor:"pointer", display:"flex", alignItems:"center", gap:8, width:"100%" },
+      statusLabel: { fontSize:13, color:"#c4b595" },
+      overlay:     { position:"fixed", inset:0, background:"rgba(12,8,5,0.82)", zIndex:50, display:"flex", alignItems:"flex-end", justifyContent:"center" },
+      modal:       { background:"#2a2118", borderRadius:"16px 16px 0 0", padding:"20px 16px 36px", width:"100%", maxWidth:480, maxHeight:"80vh", overflowY:"auto" },
+      modalHead:   { display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:4 },
+      modalTitle:  { fontSize:16, fontWeight:700 },
+      modalSub:    { color:"#9a8a6e", fontSize:13, marginBottom:14 },
+      closeBtn:    { background:"none", border:"none", color:"#9a8a6e", fontSize:18, cursor:"pointer", padding:4 },
+      ideaItem:    { display:"flex", gap:10, alignItems:"flex-start", padding:"10px 12px", background:"#2f251b", borderRadius:8 },
+      ideaArrow:   { color:"#fcefce", fontSize:13, flexShrink:0, marginTop:1 },
+      ideaText:    { fontSize:14, color:"#d9c9a3", lineHeight:1.45 },
+      refreshBtn:  { width:"100%", background:"#2f251b", border:"1px solid #4a3b2b", borderRadius:8, color:"#fcefce", padding:"10px", cursor:"pointer", fontSize:14 },
+      noteInput:   { width:"100%", background:"#2f251b", border:"1px solid #4a3b2b", borderRadius:8, color:"#f1e6cb", padding:"12px", fontSize:14, resize:"vertical", marginBottom:12, lineHeight:1.5, outline:"none" },
+      saveBtn:     { background:"#fcefce", border:"none", borderRadius:8, color:"#2a1f14", padding:"10px 18px", cursor:"pointer", fontSize:14, fontWeight:600 },
+      cancelBtn:   { background:"#2f251b", border:"1px solid #4a3b2b", borderRadius:8, color:"#c4b595", padding:"10px 14px", cursor:"pointer", fontSize:14 },
+      deleteBtn:   { background:"none", border:"1px solid #6b3a2e", borderRadius:8, color:"#e0846c", padding:"10px 14px", cursor:"pointer", fontSize:14 },
+      histNote:    { color:"#9a8a6e", fontSize:12, marginTop:6, fontStyle:"italic" },
+      editRow:     { display:"flex", gap:8, marginBottom:10, alignItems:"center" },
+      editInput:   { background:"#2f251b", border:"1px solid #4a3b2b", borderRadius:6, color:"#f1e6cb", padding:"8px 10px", fontSize:14, outline:"none" },
+      toast:       { position:"fixed", top:60, left:"50%", transform:"translateX(-50%)", background:"#fcefce", color:"#2a1f14", borderRadius:20, padding:"8px 18px", fontSize:13, fontWeight:600, zIndex:100, whiteSpace:"nowrap" },
+    };
+
+    ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+  </script>
+</body>
+</html>
